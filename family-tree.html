@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hire family tree</title>
+<meta name="claude:search" content="A family tree template on a zoomable, draggable canvas, for the Hire family of Vadodara, with Nathuji Hire at the top and the generations below one another. Drag to move the tree, zoom in and out, switch between top-to-bottom and left-to-right, search, and select a person to read their story. Switches between English, Gujarati and Marathi, with day and night mode and seven colour themes. A navigation bar and a short family origin story sit above the tree. Portrait cards with flags on a pale grid. Also called a genealogy chart, ancestry page or pedigree chart.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Serif+Gujarati:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark}
+/* Colour themes: --h hue, --c strength, --a accent hue. Every other colour is worked out from these. */
+:root{--h:150;--c:.022;--a:250}
+[data-color=sage]{--h:150;--c:.022;--a:250}
+[data-color=blue]{--h:240;--c:.045;--a:20}
+[data-color=rose]{--h:8;--c:.045;--a:300}
+[data-color=gold]{--h:85;--c:.065;--a:30}
+[data-color=violet]{--h:300;--c:.045;--a:260}
+[data-color=grey]{--h:260;--c:.003;--a:255}
+[data-color=multi]{--h:250;--c:.012;--a:255}
+[data-color=multi] :is(.who,.top){--c:.07}
+[data-color=multi] .d0{--h:25}[data-color=multi] .d1{--h:80}[data-color=multi] .d2{--h:150}[data-color=multi] .d3{--h:235}[data-color=multi] .d4{--h:305}[data-color=multi] .d5{--h:195}[data-color=multi] .d6{--h:345}[data-color=multi] .d7{--h:115}
+:root,.who,.top{
+--bg:light-dark(oklch(.984 calc(var(--c)*.2) var(--h)),oklch(.2 calc(var(--c)*.5) var(--h)));
+--grid:light-dark(oklch(.935 calc(var(--c)*.45) var(--h)),oklch(.255 calc(var(--c)*.6) var(--h)));
+--ink:light-dark(oklch(.29 calc(var(--c)*.8) var(--h)),oklch(.94 calc(var(--c)*.4) var(--h)));
+--soft:light-dark(oklch(.46 calc(var(--c)*.9) var(--h)),oklch(.77 calc(var(--c)*.9) var(--h)));
+--card:light-dark(oklch(.9 var(--c) var(--h)),oklch(.315 calc(var(--c)*1.2) var(--h)));
+--edge:light-dark(oklch(.8 calc(var(--c)*1.4) var(--h)),oklch(.44 calc(var(--c)*1.6) var(--h)));
+--line:light-dark(oklch(.2 calc(var(--c)*.6) var(--h)),oklch(.84 calc(var(--c)*.8) var(--h)));
+--pick:light-dark(oklch(.36 calc(var(--c)*1.8) var(--h)),oklch(.97 calc(var(--c)*.4) var(--h)));
+--date:light-dark(oklch(.44 .11 var(--a)),oklch(.82 .08 var(--a)));
+--nav:light-dark(oklch(.36 calc(var(--c)*1.8) var(--h)),oklch(.27 calc(var(--c)*.9) var(--h)));
+--bar:light-dark(#fff,oklch(.245 calc(var(--c)*.6) var(--h)))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* The reader's own day or night choice wins over the device and the host page */
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+@supports(height:100dvh){body{height:100dvh}}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,Gelasio,"Times New Roman","Noto Serif Gujarati","Noto Serif Devanagari",serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--date);outline-offset:2px}
+
+header{flex:none;position:relative;z-index:3;display:flex;gap:10px;align-items:center;padding:9px 16px;background:var(--nav);color:#fff}
+h1{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px}
+#links{display:flex;flex:1}
+#links button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:none;white-space:nowrap}
+#links button:hover{background:#ffffff24}
+header form{flex:0 1 200px}
+header :focus-visible{outline-color:#fff}
+input{width:100%;height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:6px;background:var(--bg)}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:6px;background:var(--bar)}
+header input,header .btn{background:#ffffff1f;border-color:#ffffff70}
+header .btn.btn:hover{background:#ffffff38}
+header ::placeholder{color:#fff;opacity:.85}
+#lang option{background:var(--bar);color:var(--ink)}
+#menu{display:none}
+.btn svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{background:var(--card)}
+#err{flex:none;background:#8f1431;color:#fff;padding:10px 16px;max-height:30%;overflow:auto}
+#err ul{margin:4px 0 0;padding-left:20px}
+/* Description bar */
+#story{flex:none;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,4fr);gap:6px 32px;padding:16px;background:var(--card);border-bottom:1px solid var(--edge);max-height:45%;overflow-y:auto}
+#story h2{font-size:22px;line-height:1.2;text-wrap:balance}
+#more{margin-top:10px;background:none;border-color:var(--soft)}
+#storyText{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;font-size:16px;line-height:1.5}
+#story.shut{align-items:center;padding-block:8px;grid-template-columns:auto minmax(0,1fr)}
+#story.shut>div:first-child{display:flex;align-items:center;gap:16px}
+#story.shut #more{margin:0;flex:none}
+#story.shut #storyText{display:block}
+#story.shut p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#story.shut p+p{display:none}
+
+/* Gujarati and Marathi letters are taller than Latin ones */
+:is(:lang(gu),:lang(mr)) :is(h1,h2,h3){line-height:1.35}
+:is(:lang(gu),:lang(mr)) .who b{font-size:14px;line-height:1.35;margin-top:3px;max-height:38px}
+:is(:lang(gu),:lang(mr)) .who em{font-style:normal;line-height:1.38;margin-top:2px}
+:is(:lang(gu),:lang(mr)) .flag{margin:3px 0 1px}
+:is(:lang(gu),:lang(mr)) .who .pic{width:76px;height:76px}
+:is(:lang(gu),:lang(mr)) .top .flag{margin-top:10px}
+
+/* Canvas */
+#view{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+#view.drag,#view.drag *{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage svg.links{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke:var(--line);stroke-width:3;pointer-events:none}
+.layer{position:absolute;width:150px;font-size:15px;color:var(--soft);line-height:1.25}
+.layer b{display:block;font-size:22px;color:var(--ink)}
+.who{color:var(--ink);position:absolute;width:150px;height:218px;padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;background:var(--card);border:2px solid var(--edge);border-radius:7px;text-align:center;line-height:1.2}
+.who.blank{background:var(--bg);border-style:dashed;border-color:var(--soft);color:var(--soft)}
+.who:hover{border-color:var(--pick)}
+.who.line{border-color:var(--pick)}
+.who.on{border-color:var(--pick);box-shadow:0 0 0 3px var(--pick)}
+.who.dim{opacity:.25}
+.pic{flex:none;width:84px;height:84px;border-radius:50%;background:light-dark(#f7f4ec,oklch(.53 calc(var(--c)*1.2) var(--h)));object-fit:cover;display:grid;place-items:center;overflow:hidden;font-size:28px;pointer-events:none}
+.who b{font-size:15px;margin-top:6px;line-height:1.1;max-height:34px;overflow:hidden;overflow-wrap:anywhere}
+.flag{display:block;width:21px;height:14px;margin:5px 0 3px;flex:none}
+.code{font-size:13px;margin:3px 0}
+.who time{font-size:13px;color:var(--date)}
+.who em{font-size:13px;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;background:var(--bar);border:1px solid var(--edge);border-radius:8px;overflow:hidden;cursor:default}
+#zoom button{height:44px;min-width:44px;padding:0 12px;border:0;background:none}
+#zoom button:hover{background:var(--card)}
+#zoom button:focus-visible{outline-offset:-3px}
+#zoom output{width:52px;text-align:center;font-size:14px}
+#zoom svg{display:block;width:18px;stroke:currentColor;stroke-width:2;fill:none;margin:auto}
+#colors{position:absolute;left:16px;bottom:16px;cursor:default;display:flex;gap:8px;align-items:end}
+#turn{min-height:46px}
+#note{position:absolute;right:16px;top:10px;max-width:calc(100% - 32px);font-size:14px;color:var(--soft);text-align:right;pointer-events:none}
+#paint{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:8px}
+#paint span{display:none}
+#paint svg{margin:0;width:24px;height:24px}
+#swatches{position:absolute;left:0;bottom:54px;width:max-content;max-width:calc(100vw - 32px);padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--bar);border:1px solid var(--edge);border-radius:8px;box-shadow:0 6px 24px #0003}
+#swatches[hidden]{display:none}
+#swatches button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px 0 8px;border:2px solid transparent;border-radius:6px;background:none;text-align:left}
+#swatches button:hover{background:var(--grid)}
+#swatches [aria-pressed=true]{border-color:var(--pick)}
+#swatches i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid;color:oklch(.55 calc(var(--c)*2) var(--h));background:oklch(.8 calc(var(--c)*1.8) var(--h))}
+#swatches [data-color=multi] i{border-color:var(--soft);background:conic-gradient(oklch(.8 .11 25) 0 20%,oklch(.84 .11 80) 0 40%,oklch(.8 .11 150) 0 60%,oklch(.76 .11 235) 0 80%,oklch(.76 .11 305) 0)}
+#found{position:absolute;left:16px;top:12px;z-index:1;padding:4px 10px;border-radius:5px;background:var(--pick);color:var(--bg);font-size:14px}
+#found:empty{display:none}
+
+/* Side panel: a person, or the family history */
+dialog{margin:0 0 0 auto;width:min(420px,100%);max-width:none;height:100%;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#0c1c1555}
+.top{color:var(--ink);background:var(--card);padding:16px 24px 22px}
+.top .pic{width:120px;height:120px;font-size:40px;margin-bottom:14px}
+.top h2{font-size:30px;overflow-wrap:anywhere}
+.top .flag{width:30px;height:20px;margin-top:10px}
+#close{float:right}
+.body{padding:22px 24px 40px}
+.body h3{font-size:20px;margin:26px 0 8px}
+.body h3:first-child{margin-top:0}
+.body h3+small{display:block;font-size:14px;color:var(--soft);margin:-4px 0 8px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:14px 0 0}
+dt{font-weight:700}dd{margin:0}
+.kin{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Screen sizes: links in the bar on laptops and up; a menu button below that; two rows on phones */
+@media(max-width:1179px){#mode span,#turn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#mode svg,#turn svg{margin:0}}
+@media(max-width:959px){
+h1{flex:1}
+#menu{display:block}#menu span{display:none}#menu svg{margin:0}
+#links{display:none;position:absolute;top:100%;right:0;min-width:240px;flex-direction:column;padding:8px;background:var(--nav);box-shadow:0 10px 24px #0004}
+#links.open{display:flex}
+#links button{text-align:left;min-height:48px}
+#storyText{grid-template-columns:1fr}
+}
+@media(max-width:767px),(max-height:500px){
+header{gap:8px;padding:8px 12px}header .btn{padding:0 12px}h1{font-size:21px}
+#zoom{right:12px;bottom:12px}#colors{left:12px;bottom:12px;flex-direction:column-reverse;align-items:start}
+#story,#story.shut{padding:10px 12px;grid-template-columns:minmax(0,1fr)}
+#story{max-height:55%}
+#story>div:first-child,#story.shut>div:first-child{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#story h2{font-size:18px}
+#more{margin:0;flex:none}
+#story.shut p{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#story.shut p+p{display:none}
+#note{font-size:13px;left:12px;right:12px;top:6px;text-align:center;max-width:none}
+}
+@media(max-width:599px){header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}#mode{grid-area:1/2}#menu{grid-area:1/3}#find{grid-area:2/1}#lang{grid-area:2/2/3/4}}
+@media(max-height:500px){#story.shut #storyText,#note{display:none}#story.shut{padding-block:4px}.top .pic{width:84px;height:84px}}
+@media(min-width:2200px){header,#story,#zoom,#colors,dialog{zoom:1.3}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <nav id="links"><button type="button" id="goTree"></button><button type="button" id="goStory" aria-controls="story"></button><button type="button" id="hist"></button></nav>
+  <form id="find" role="search"><input id="q" type="search" autocomplete="off"></form>
+  <select class="btn" id="lang" aria-label="Language / ભાષા / भाषा"><option value="en" lang="en">English</option><option value="gu" lang="gu">ગુજરાતી</option><option value="mr" lang="mr">मराठी</option></select>
+  <button type="button" class="btn" id="mode"></button>
+  <button type="button" class="btn" id="menu" aria-expanded="false" aria-controls="links"></button>
+</header>
+<section id="story" aria-labelledby="storyTitle"><div><h2 id="storyTitle"></h2><button type="button" class="btn" id="more" aria-controls="storyText"></button></div><div id="storyText"></div></section>
+<div id="err" role="alert" hidden></div>
+<main id="view" tabindex="0">
+  <div id="stage"></div>
+  <p id="note"></p>
+  <div id="found" aria-live="polite"></div>
+  <div id="colors">
+    <button type="button" class="btn" id="paint" aria-expanded="false" aria-controls="swatches"></button>
+    <button type="button" class="btn" id="turn"></button>
+    <div id="swatches" role="group" hidden></div>
+  </div>
+  <div id="zoom" role="group">
+    <button type="button" id="out"><svg viewBox="0 0 18 18"><path d="M3 9h12"/></svg></button>
+    <output id="pct"></output>
+    <button type="button" id="in"><svg viewBox="0 0 18 18"><path d="M3 9h12M9 3v12"/></svg></button>
+    <button type="button" id="fit"></button>
+  </div>
+</main>
+<dialog id="panel" aria-labelledby="pname"></dialog>
+
+<script>
+/* ============================================================
+   EDIT YOUR FAMILY HERE. Nothing below this block needs changing.
+
+   PEOPLE: one entry per descendant.
+     id       unique short key (required)
+     name     full name (required)
+     parent   id of the parent already in the tree; leave out for the founder
+     born, died   a year (1921) or a full date ('1921-01-30')
+     country      two-letter code for the flag, such as 'IN' (see FLAGS below)
+     photo        image path; without one, the card shows a drawing or initials
+     bio          one short line for the card
+     place, work, story, events: [[year, 'what happened'], ...]  shown when selected
+     partner      { name, plus any of the fields above }
+     blank: true  shows a dashed card for a name you do not have yet; delete it once you fill in the name
+     look         sample drawing only: 'skin hair style clothes'; delete it for real people
+     Everything except id and name is optional.
+   Layers are worked out from "parent", so siblings appear in the order listed.
+   GENERATIONS: one history chapter per layer, oldest first.
+   ============================================================ */
+const FAMILY = {
+  title: 'The Hire family',
+  intro: 'The Hire family in Vadodara, one generation at a time.',
+  note: '',
+};
+
+// The description bar under the navbar. Put **two stars** around words to make them bold.
+const STORY = {
+  menu: 'Arrival in Vadodara',
+  title: 'Arrival of the Hire Family in Vadodara',
+  text: [
+    'During the Maratha takeover of Vadodara (1732–1734 AD), under the leadership of Pilajirao Gaekwad and Damajirao Gaekwad, several groups accompanied the Maratha forces. Among them was the **Mashalchi group (Royal Torchbearers)**, responsible for carrying torches during royal processions and official ceremonies.',
+    'According to the Hire family’s history, **Nathuji Hire**, along with other members of the family, came to Vadodara as part of this Mashalchi group. Their arrival marked the beginning of the Hire family’s association with Vadodara and the Gaekwad royal establishment.',
+  ],
+};
+
+const PEOPLE = [
+  // Layer 1
+  { id: 'nathuji', name: 'Nathuji Hire', work: 'Mashalchi (royal torchbearer)',
+    bio: 'Came to Vadodara with the Mashalchi group.',
+    story: 'According to the Hire family’s history, Nathuji Hire came to Vadodara with other members of the family as part of the Mashalchi group, the royal torchbearers who accompanied the Maratha forces.',
+    events: [['1732–1734', 'Maratha takeover of Vadodara']] },
+
+  // Add each new person below with their parent's id. Example:
+  // { id: 'unique-id', parent: 'nathuji', name: 'Full name', born: 1740, died: 1801, bio: 'One short line.',
+  //   partner: { name: 'Full name', born: 1745 } },
+
+  // Layer 2
+  { id: 'ramaji', parent: 'nathuji', name: 'Ramajirao Hire' },
+
+  // Layer 3
+  { id: 'jagajirao', parent: 'ramaji', name: 'Jagajirao (Jagojirao) Hire' },
+
+  // Layer 4
+  { id: 'kishanrao', parent: 'jagajirao', name: 'Kishanrao Hire',
+    partner: { name: 'Nanibai Hire' } },
+
+  // Layer 5
+  { id: 'marutirao', parent: 'kishanrao', name: 'Marutirao Hire', born: 1916, died: 1992, work: 'Barber at Laxmi Vilas Palace',
+    bio: 'Barber at Laxmi Vilas Palace.',
+    story: 'Marutirao Hire worked as a barber at Laxmi Vilas Palace in Vadodara, the residence of the Gaekwad royal family.',
+    partner: { name: 'Anandibai Hire', born: 1922, died: 2003 } },
+  { id: 'narharirao', parent: 'kishanrao', name: 'Narharirao Hire',
+    partner: { name: 'Kantabai Hire' } },
+  { id: 'gangubai', parent: 'kishanrao', name: 'Gangubai Hire' },
+  { id: 'rangubai', parent: 'kishanrao', name: 'Rangubai Hire' },
+
+  // Layer 6
+  { id: 'prabhaker', parent: 'marutirao', name: 'Prabhaker Hire',
+    partner: { name: 'Sudhabai Hire' } },
+  { id: 'khaderao', parent: 'marutirao', name: 'Khaderao Hire',
+    partner: { name: 'Asha Hire' } },
+  { id: 'vinayak', parent: 'marutirao', name: 'Vinayak Hire',
+    partner: { name: 'Nalini Hire' } },
+  { id: 'narendra', parent: 'marutirao', name: 'Narendra Hire',
+    partner: { name: 'Chaya Hire' } },
+  { id: 'mahendra', parent: 'marutirao', name: 'Mahendra Hire',
+    partner: { name: 'Jyoti Hire' } },
+  { id: 'sunil', parent: 'marutirao', name: 'Sunil Hire',
+    partner: { name: 'Manisha Hire' } },
+  { id: 'sulbha', parent: 'marutirao', name: 'Sulbha Hire' },
+  { id: 'nandini', parent: 'marutirao', name: 'Nandini Hire' },
+  { id: 'shakuntala', parent: 'narharirao', name: 'Shakuntala Hire' },
+
+  // Layer 7
+  { id: 'rahul', parent: 'prabhaker', name: 'Rahul Hire',
+    partner: { name: 'Harshada Hire' } },
+  { id: 'archana', parent: 'prabhaker', name: 'Archana Hire' },
+  { id: 'milind', parent: 'khaderao', name: 'Milind Hire',
+    partner: { name: 'Leena Hire' } },
+  { id: 'parag', parent: 'khaderao', name: 'Parag Hire',
+    partner: { name: 'Dhanashri Hire' } },
+  { id: 'madhuri', parent: 'khaderao', name: 'Madhuri Hire' },
+  { id: 'gayatri', parent: 'vinayak', name: 'Gayatri Hire' },
+  { id: 'aarti', parent: 'vinayak', name: 'Aarti Hire' },
+  { id: 'devang', parent: 'vinayak', name: 'Devang Hire',
+    partner: { name: 'Priyanka Hire' } },
+  { id: 'kalyani', parent: 'narendra', name: 'Kalyani Hire' },
+  { id: 'krishna', parent: 'narendra', name: 'Krishna Hire' },
+  { id: 'bhupendra', parent: 'narendra', name: 'Bhupendra Hire' },
+  { id: 'priyanka', parent: 'mahendra', name: 'Priyanka Hire' },
+  { id: 'kalindi', parent: 'mahendra', name: 'Kalindi Hire' },
+  { id: 'nitish', parent: 'mahendra', name: 'Nitish Hire' },
+  { id: 'mansi', parent: 'sunil', name: 'Mansi Hire' },
+  { id: 'aditya', parent: 'sunil', name: 'Aditya Hire' },
+
+  // Layer 8
+  { id: 'vani', parent: 'rahul', name: 'Vani Hire' },
+  { id: 'brinda', parent: 'rahul', name: 'Brinda Hire' },
+  { id: 'vedant', parent: 'milind', name: 'Vedant Hire' },
+  { id: 'manasvi', parent: 'devang', name: 'Manasvi Hire' },
+];
+
+// years, story and events are optional; a chapter without a story says it is still to be written.
+const GENERATIONS = [
+  { name: 'Founder', years: '1732–1734', story: 'Nathuji Hire and other members of the family came to Vadodara with the Mashalchi group. This began the family’s association with the city and the Gaekwad royal establishment.' },
+  { name: 'Children' },
+  { name: 'Grandchildren' },
+  { name: 'Great-grandchildren' },
+  { name: 'Great-great-grandchildren' },
+  { name: 'Sixth generation' },
+  { name: 'Seventh generation' },
+  { name: 'Eighth generation' },
+];
+
+/* ============================================================
+   TRANSLATIONS: 'English text': ['ગુજરાતી', 'मराठी']
+   The English must match the text used above exactly. Anything
+   missing here is shown in English. Names are also looked up word
+   by word, so one line per first name and surname is enough.
+   ============================================================ */
+const WORDS = {
+  // Page
+  'The Hire family': ['હિરે પરિવાર', 'हिरे कुटुंब'],
+  'Dashed cards are waiting for names.': ['તૂટક રેખાવાળાં કાર્ડમાં નામ ઉમેરવાનાં બાકી છે.', 'तुटक रेषांच्या कार्डांमध्ये नावे भरायची बाकी आहेत.'],
+  'The Hire family in Vadodara, one generation at a time.': ['વડોદરામાં હિરે પરિવાર, પેઢી દર પેઢી.', 'वडोदऱ्यातील हिरे कुटुंब, पिढी दर पिढी.'],
+
+  // Description bar
+  'Arrival in Vadodara': ['વડોદરામાં આગમન', 'वडोदऱ्यात आगमन'],
+  'Arrival of the Hire Family in Vadodara': ['હિરે પરિવારનું વડોદરામાં આગમન', 'हिरे कुटुंबाचे वडोदऱ्यात आगमन'],
+  'During the Maratha takeover of Vadodara (1732–1734 AD), under the leadership of Pilajirao Gaekwad and Damajirao Gaekwad, several groups accompanied the Maratha forces. Among them was the **Mashalchi group (Royal Torchbearers)**, responsible for carrying torches during royal processions and official ceremonies.': [
+    'પિલાજીરાવ ગાયકવાડ અને દામાજીરાવ ગાયકવાડના નેતૃત્વ હેઠળ મરાઠાઓએ વડોદરા પર કબજો કર્યો (ઈ.સ. 1732–1734) ત્યારે મરાઠા સેના સાથે અનેક જૂથો આવ્યાં હતાં. તેમાં **મશાલચી જૂથ (રાજવી મશાલધારકો)** પણ હતું, જે રાજવી સવારીઓ અને સત્તાવાર સમારંભોમાં મશાલો લઈ ચાલવાની જવાબદારી સંભાળતું હતું.',
+    'पिलाजीराव गायकवाड आणि दमाजीराव गायकवाड यांच्या नेतृत्वाखाली मराठ्यांनी वडोदरा ताब्यात घेतले (इ.स. 1732–1734), तेव्हा मराठा सैन्यासोबत अनेक गट आले होते. त्यांत **मशालची गट (राजेशाही मशालधारक)** होता. राजेशाही मिरवणुका आणि अधिकृत समारंभांत मशाली वाहून नेण्याची जबाबदारी या गटाकडे होती.'],
+  'According to the Hire family’s history, **Nathuji Hire**, along with other members of the family, came to Vadodara as part of this Mashalchi group. Their arrival marked the beginning of the Hire family’s association with Vadodara and the Gaekwad royal establishment.': [
+    'હિરે પરિવારના ઇતિહાસ મુજબ, **નથુજી હિરે** પરિવારના અન્ય સભ્યો સાથે આ મશાલચી જૂથના ભાગ રૂપે વડોદરા આવ્યા હતા. તેમના આગમનથી વડોદરા અને ગાયકવાડ રાજઘરાના સાથે હિરે પરિવારના સંબંધની શરૂઆત થઈ.',
+    'हिरे कुटुंबाच्या इतिहासानुसार, **नथुजी हिरे** कुटुंबातील इतर सदस्यांसह या मशालची गटाचा भाग म्हणून वडोदऱ्यात आले. त्यांच्या आगमनाने वडोदरा आणि गायकवाड राजघराण्याशी हिरे कुटुंबाच्या संबंधाची सुरुवात झाली.'],
+
+  // Names
+  Nathuji: ['નથુજી', 'नथुजी'], Ramajirao: ['રામાજીરાવ', 'रामाजीराव'], Jagajirao: ['જગાજીરાવ', 'जगाजीराव'], '(Jagojirao)': ['(જગોજીરાવ)', '(जगोजीराव)'], Kishanrao: ['કિશનરાવ', 'किशनराव'], Nanibai: ['નાનીબાઈ', 'नानीबाई'], Marutirao: ['મારુતિરાવ', 'मारुतीराव'], Anandibai: ['આનંદીબાઈ', 'आनंदीबाई'], Narharirao: ['નરહરિરાવ', 'नरहरीराव'], Kantabai: ['કાંતાબાઈ', 'कांताबाई'], Gangubai: ['ગંગુબાઈ', 'गंगुबाई'], Rangubai: ['રંગુબાઈ', 'रंगुबाई'],
+  Prabhaker: ['પ્રભાકર', 'प्रभाकर'], Sudhabai: ['સુધાબાઈ', 'सुधाबाई'], Asha: ['આશા', 'आशा'], Nalini: ['નલિની', 'नलिनी'], Chaya: ['છાયા', 'छाया'], Jyoti: ['જ્યોતિ', 'ज्योती'], Manisha: ['મનીષા', 'मनीषा'], Khaderao: ['ખંડેરાવ', 'खंडेराव'], Vinayak: ['વિનાયક', 'विनायक'], Narendra: ['નરેન્દ્ર', 'नरेंद्र'], Mahendra: ['મહેન્દ્ર', 'महेंद्र'], Sunil: ['સુનીલ', 'सुनील'], Sulbha: ['સુલભા', 'सुलभा'], Nandini: ['નંદિની', 'नंदिनी'], Shakuntala: ['શકુંતલા', 'शकुंतला'],
+  Rahul: ['રાહુલ', 'राहुल'], Harshada: ['હર્ષદા', 'हर्षदा'], Archana: ['અર્ચના', 'अर्चना'],
+  Milind: ['મિલિંદ', 'मिलिंद'], Leena: ['લીના', 'लीना'], Parag: ['પરાગ', 'पराग'], Dhanashri: ['ધનશ્રી', 'धनश्री'], Madhuri: ['માધુરી', 'माधुरी'],
+  Gayatri: ['ગાયત્રી', 'गायत्री'], Aarti: ['આરતી', 'आरती'], Devang: ['દેવાંગ', 'देवांग'],
+  Kalyani: ['કલ્યાણી', 'कल्याणी'], Krishna: ['કૃષ્ણા', 'कृष्णा'], Bhupendra: ['ભૂપેન્દ્ર', 'भूपेंद्र'],
+  Priyanka: ['પ્રિયંકા', 'प्रियांका'], Kalindi: ['કાલિંદી', 'कालिंदी'], Nitish: ['નીતિશ', 'नितीश'],
+  Mansi: ['માનસી', 'मानसी'], Aditya: ['આદિત્ય', 'आदित्य'],
+  Vani: ['વાણી', 'वाणी'], Brinda: ['બ્રિન્દા', 'ब्रिंदा'], Vedant: ['વેદાંત', 'वेदांत'], Manasvi: ['મનસ્વી', 'मनस्वी'], Hire: ['હિરે', 'हिरे'], 'Add name': ['નામ ઉમેરો', 'नाव भरा'],
+
+  // Nathuji Hire
+  'Mashalchi (royal torchbearer)': ['મશાલચી (રાજવી મશાલધારક)', 'मशालची (राजेशाही मशालधारक)'],
+  'Came to Vadodara with the Mashalchi group.': ['મશાલચી જૂથ સાથે વડોદરા આવ્યા.', 'मशालची गटासोबत वडोदऱ्यात आले.'],
+  'According to the Hire family’s history, Nathuji Hire came to Vadodara with other members of the family as part of the Mashalchi group, the royal torchbearers who accompanied the Maratha forces.': [
+    'હિરે પરિવારના ઇતિહાસ મુજબ, નથુજી હિરે પરિવારના અન્ય સભ્યો સાથે મશાલચી જૂથના ભાગ રૂપે વડોદરા આવ્યા હતા. આ રાજવી મશાલધારકો મરાઠા સેના સાથે આવ્યા હતા.',
+    'हिरे कुटुंबाच्या इतिहासानुसार, नथुजी हिरे कुटुंबातील इतर सदस्यांसह मशालची गटाचा भाग म्हणून वडोदऱ्यात आले. हे राजेशाही मशालधारक मराठा सैन्यासोबत आले होते.'],
+  'Maratha takeover of Vadodara': ['વડોદરા પર મરાઠાઓનો કબજો', 'मराठ्यांनी वडोदरा ताब्यात घेतले'],
+
+  // Marutirao Hire
+  'Barber at Laxmi Vilas Palace': ['લક્ષ્મી વિલાસ પેલેસમાં કેશકર્તનકાર', 'लक्ष्मी विलास पॅलेसमध्ये केशकर्तनकार'],
+  'Barber at Laxmi Vilas Palace.': ['લક્ષ્મી વિલાસ પેલેસમાં કેશકર્તનકાર.', 'लक्ष्मी विलास पॅलेसमध्ये केशकर्तनकार.'],
+  'Marutirao Hire worked as a barber at Laxmi Vilas Palace in Vadodara, the residence of the Gaekwad royal family.': [
+    'મારુતિરાવ હિરે વડોદરામાં ગાયકવાડ રાજઘરાનાના નિવાસસ્થાન લક્ષ્મી વિલાસ પેલેસમાં કેશકર્તનકાર તરીકે કામ કરતા હતા.',
+    'मारुतीराव हिरे वडोदऱ्यातील गायकवाड राजघराण्याचे निवासस्थान असलेल्या लक्ष्मी विलास पॅलेसमध्ये केशकर्तनकार म्हणून काम करत होते.'],
+
+  // Generations
+  Founder: ['સ્થાપક', 'संस्थापक'], Children: ['સંતાનો', 'मुले'], Grandchildren: ['પૌત્ર-પૌત્રીઓ', 'नातवंडे'], 'Great-grandchildren': ['પ્રપૌત્ર-પ્રપૌત્રીઓ', 'पतवंडे'], 'Great-great-grandchildren': ['પાંચમી પેઢી', 'खापर पतवंडे'], 'Sixth generation': ['છઠ્ઠી પેઢી', 'सहावी पिढी'], 'Seventh generation': ['સાતમી પેઢી', 'सातवी पिढी'], 'Eighth generation': ['આઠમી પેઢી', 'आठवी पिढी'],
+  'Nathuji Hire and other members of the family came to Vadodara with the Mashalchi group. This began the family’s association with the city and the Gaekwad royal establishment.': [
+    'નથુજી હિરે અને પરિવારના અન્ય સભ્યો મશાલચી જૂથ સાથે વડોદરા આવ્યા. આમ આ શહેર અને ગાયકવાડ રાજઘરાના સાથે પરિવારના સંબંધની શરૂઆત થઈ.',
+    'नथुजी हिरे आणि कुटुंबातील इतर सदस्य मशालची गटासोबत वडोदऱ्यात आले. येथून या शहराशी आणि गायकवाड राजघराण्याशी कुटुंबाच्या संबंधाची सुरुवात झाली.'],
+};
+
+/* Flags. Striped: 'v' or 'h' then colours. Others: SVG drawn on a 30 x 20 box. Add more as needed. */
+const FLAGS = {
+  IE: ['v', '#169b62', '#fff', '#ff883e'], FR: ['v', '#0055a4', '#fff', '#ef4135'], IT: ['v', '#009246', '#fff', '#ce2b37'],
+  BE: ['v', '#111', '#fdda24', '#ef3340'], DE: ['h', '#111', '#d00', '#ffce00'], NL: ['h', '#ae1c28', '#fff', '#21468b'],
+  PL: ['h', '#fff', '#dc143c'], UA: ['h', '#0057b7', '#ffd700'], ES: ['h', '#aa151b', '#f1bf00', '#f1bf00', '#aa151b'],
+  IN: '<path fill="#f93" d="M0 0h30v7H0z"/><path fill="#fff" d="M0 7h30v6H0z"/><path fill="#138808" d="M0 13h30v7H0z"/><circle cx="15" cy="10" r="2.3" fill="none" stroke="#008" stroke-width=".8"/>',
+  JP: '<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+  SE: '<path fill="#006aa7" d="M0 0h30v20H0z"/><path fill="#fecc00" d="M9 0h4v20H9zM0 8h30v4H0z"/>',
+  GB: '<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>',
+  US: '<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.6" d="M0 .8h30M0 3.9h30M0 7h30M0 10h30M0 13h30M0 16.1h30M0 19.2h30"/><path fill="#3c3b6e" d="M0 0h13v11H0z"/>',
+};
+/* ================= END OF EDITABLE BLOCK ================= */
+</script>
+
+<script>
+{
+  const W = 150, H = 218, PAIR = 50, GAP = 26, STEP = 84, PAD = 180;
+  const MIN = 0.15, MAX = 2.5;
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const initials = name => name.trim().split(/\s+/).map(w => [...w][0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('');
+
+  // Words used by the page itself. Family text comes from WORDS above.
+  const UI = {
+    en: { layer: 'Layer', find: 'Find a person', unwritten: 'This chapter is still to be written.', home: 'Family tree', menu: 'Menu', more: 'Read more', less: 'Show less', history: 'Family history', across: 'Show left to right', downward: 'Show top to bottom', day: 'Day mode', night: 'Night mode',
+      fit: 'Fit tree', zoom: 'Zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', close: 'Close', born: 'Born', died: 'Died', work: 'Work', color: 'Colour theme', colors: { sage: 'Sage', blue: 'Blue', rose: 'Rose', gold: 'Gold', violet: 'Violet', grey: 'Grey', multi: 'Multicolour' }, events: 'Life events', parents: 'Parents', partner: 'Partner', children: 'Children',
+      empty: 'No story has been written for this person yet.', none: 'No one matches that search.', found: n => `${n} found. Press Enter to go to the first.`, tree: name => `${name.replace(/^The /, '')} tree`,
+      canvas: 'Family tree canvas. Drag or use the arrow keys to move, plus and minus to zoom, 0 to fit.' },
+    gu: { layer: 'પેઢી', find: 'વ્યક્તિ શોધો', unwritten: 'આ પ્રકરણ હજી લખવાનું બાકી છે.', home: 'વંશવૃક્ષ', menu: 'મેનૂ', more: 'વધુ વાંચો', less: 'ઓછું બતાવો', history: 'પરિવારનો ઇતિહાસ', across: 'ડાબેથી જમણે બતાવો', downward: 'ઉપરથી નીચે બતાવો', day: 'દિવસ મોડ', night: 'રાત્રિ મોડ',
+      fit: 'આખું વૃક્ષ', zoom: 'ઝૂમ', zoomIn: 'મોટું કરો', zoomOut: 'નાનું કરો', close: 'બંધ કરો', born: 'જન્મ', died: 'અવસાન', work: 'વ્યવસાય', color: 'રંગ થીમ', colors: { sage: 'લીલો', blue: 'વાદળી', rose: 'ગુલાબી', gold: 'સોનેરી', violet: 'જાંબલી', grey: 'રાખોડી', multi: 'બહુરંગી' }, events: 'જીવનની ઘટનાઓ', parents: 'માતા-પિતા', partner: 'જીવનસાથી', children: 'સંતાનો',
+      empty: 'આ વ્યક્તિની વાત હજી લખાઈ નથી.', none: 'આ શોધ સાથે કોઈ મળ્યું નથી.', found: n => `${n} મળ્યા. પ્રથમ પર જવા Enter દબાવો.`, tree: name => `${name}: વંશવૃક્ષ`,
+      canvas: 'વંશવૃક્ષ કેનવાસ. ખસેડવા માટે ખેંચો અથવા તીર કી વાપરો, ઝૂમ માટે + અને −, આખું વૃક્ષ જોવા 0.' },
+    mr: { layer: 'पिढी', find: 'व्यक्ती शोधा', unwritten: 'हे प्रकरण अजून लिहायचे आहे.', home: 'वंशवृक्ष', menu: 'मेनू', more: 'अधिक वाचा', less: 'कमी दाखवा', history: 'कुटुंबाचा इतिहास', across: 'डावीकडून उजवीकडे दाखवा', downward: 'वरून खाली दाखवा', day: 'दिवस मोड', night: 'रात्र मोड',
+      fit: 'संपूर्ण वृक्ष', zoom: 'झूम', zoomIn: 'मोठे करा', zoomOut: 'लहान करा', close: 'बंद करा', born: 'जन्म', died: 'निधन', work: 'व्यवसाय', color: 'रंग थीम', colors: { sage: 'हिरवा', blue: 'निळा', rose: 'गुलाबी', gold: 'सोनेरी', violet: 'जांभळा', grey: 'राखाडी', multi: 'बहुरंगी' }, events: 'जीवनातील घटना', parents: 'आई-वडील', partner: 'जोडीदार', children: 'मुले',
+      empty: 'या व्यक्तीची गोष्ट अजून लिहिलेली नाही.', none: 'या शोधाशी कोणी जुळत नाही.', found: n => `${n} सापडले. पहिल्याकडे जाण्यासाठी Enter दाबा.`, tree: name => `${name}: वंशवृक्ष`,
+      canvas: 'वंशवृक्ष कॅनव्हास. हलवण्यासाठी ओढा किंवा बाण कळा वापरा, झूमसाठी + आणि −, संपूर्ण वृक्षासाठी 0.' },
+  };
+  // Storage can be blocked, so a failed read or write only means the choice is not remembered.
+  const recall = key => { try { return localStorage.getItem(`family-tree-${key}`); } catch { return null; } };
+  const remember = (key, value) => { try { localStorage.setItem(`family-tree-${key}`, value); } catch { /* not remembered */ } };
+
+  let lang = Object.hasOwn(UI, recall('lang') ?? '') ? recall('lang') : 'en';
+  const lookup = text => Object.hasOwn(WORDS, text) ? WORDS[text][lang === 'gu' ? 0 : 1] : '';
+  const t = text => lang === 'en' || !text ? text ?? '' : lookup(text) || text;
+  const nameOf = p => {
+    if (lang === 'en') return p.name;
+    return lookup(p.name) || p.name.trim().split(/\s+/).map(w => lookup(w) || w).join(' ');
+  };
+
+  function date(v) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v ?? '');
+    return m ? new Date(Date.UTC(m[1], m[2] - 1, m[3])).toLocaleDateString({ en: 'en-GB', gu: 'gu-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn' }[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : String(v ?? '');
+  }
+  const lifespan = p => p.died ? `${String(p.born ?? '?').slice(0, 4)}–${String(p.died).slice(0, 4)}` : date(p.born);
+
+  function flag(code) {
+    if (!code) return '';
+    const f = Object.hasOwn(FLAGS, code) && FLAGS[code];
+    if (!f) return `<span class="code">${esc(code)}</span>`;
+    const [way, ...c] = Array.isArray(f) ? f : [];
+    const art = way ? c.map((x, i) => way === 'v' ? `<path fill="${x}" d="M${30 / c.length * i} 0h${30 / c.length}v20h-${30 / c.length}z"/>` : `<path fill="${x}" d="M0 ${20 / c.length * i}h30v${20 / c.length}H0z"/>`).join('') : f;
+    return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${esc(code)}">${art}</svg>`;
+  }
+
+  function picture(p) {
+    if (p.blank) return '<svg class="pic" viewBox="0 0 84 84" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M42 20a14 15 0 1 1 0 30 14 15 0 0 1 0-30zM12 90c0-24 14-32 30-32s30 8 30 32z"/></svg>';
+    if (p.photo) return `<img class="pic" src="${esc(p.photo)}" alt="" draggable="false">`;
+    if (!p.look) return `<span class="pic" aria-hidden="true">${esc(initials(nameOf(p)))}</span>`;
+    const [skin, hair, style, top] = esc(p.look).split(' ');
+    const back = { long: `<path fill="${hair}" d="M23 40C21 16 63 16 61 40l3 28H20z"/>`, bun: `<circle cx="42" cy="14" r="8" fill="${hair}"/>` }[style] || '';
+    const beard = style === 'beard' ? `<path fill="${hair}" d="M27 40c0 22 30 22 30 0-3 7-8 7-15 6-7 1-12 1-15-6z"/>` : '';
+    return `<svg class="pic" viewBox="0 0 84 84" aria-hidden="true">${back}<path fill="${skin}" d="M35 48h14v16H35z"/><path fill="${top}" d="M10 90c0-24 14-29 25-30 3 6 11 6 14 0 11 1 25 6 25 30z"/><ellipse cx="42" cy="38" rx="15" ry="18" fill="${skin}"/>${beard}<path fill="${hair}" d="M26 38C22 12 62 12 58 38c-2-9-6-12-12-13-7 3-17 2-20 13z"/><path d="M35 38v2M49 38v2" stroke="#2a211d" stroke-width="2.6" stroke-linecap="round"/><path d="M38 47q4 3 8 0" fill="none" stroke="#8c4236" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+
+  // Builds a lookup of everyone (partners included); bad entries are reported and skipped.
+  function buildFamily(list) {
+    const errors = [], people = new Map(), roots = [];
+    for (const p of list) {
+      if (!p.id || !p.name) errors.push(`An entry is missing its id or name: ${p.id || p.name || 'unnamed'}`);
+      else if (people.has(p.id)) errors.push(`The id "${p.id}" is used more than once`);
+      else people.set(p.id, { ...p, children: [] });
+    }
+    const reachesRoot = p => {
+      const seen = new Set();
+      for (let at = p; at; at = people.get(at.parent)) {
+        if (seen.has(at.id)) return false;
+        seen.add(at.id);
+      }
+      return true;
+    };
+    for (const p of people.values()) {
+      if (!p.parent) roots.push(p);
+      else if (!people.has(p.parent)) errors.push(`${p.name} has an unknown parent: "${p.parent}"`);
+      else if (!reachesRoot(p)) errors.push(`${p.name} is listed as their own ancestor`);
+      else people.get(p.parent).children.push(p);
+    }
+    const setDepth = (p, depth) => { p.depth = depth; p.children.forEach(c => setDepth(c, depth + 1)); };
+    roots.forEach(r => setDepth(r, 0));
+    for (const p of [...people.values()]) {
+      if (p.depth === undefined) { people.delete(p.id); continue; }
+      if (!p.partner) continue;
+      if (!p.partner.name) { errors.push(`The partner of ${p.name} has no name`); p.partner = null; continue; }
+      p.partner = { ...p.partner, id: `${p.id}/partner`, spouse: p, depth: p.depth, children: p.children };
+      people.set(p.partner.id, p.partner);
+    }
+    return { people, roots, errors };
+  }
+
+  const { people, roots, errors } = buildFamily(PEOPLE);
+  const layers = Math.max(0, ...[...people.values()].map(p => p.depth + 1));
+
+  $('err').hidden = !errors.length;
+  $('err').innerHTML = `<b>Some entries need fixing</b><ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
+  const view = $('view'), stage = $('stage'), panel = $('panel');
+  let cards = [], labels = [], selected = null, ancestors = new Set();
+
+  // Draws every piece of text on the page in the current language.
+  function render() {
+    const ui = UI[lang];
+    document.documentElement.lang = lang;
+    document.title = ui.tree(t(FAMILY.title));
+    $('lang').value = lang;
+    $('title').textContent = t(FAMILY.title);
+    $('note').textContent = t(FAMILY.note);
+    $('goTree').textContent = ui.home;
+    $('goStory').textContent = t(STORY.menu);
+    $('hist').textContent = ui.history;
+    $('links').setAttribute('aria-label', ui.menu);
+    label('menu', '<path d="M4 6h16M4 12h16M4 18h16"/>', ui.menu);
+    $('menu').setAttribute('aria-label', ui.menu);
+    $('storyTitle').textContent = t(STORY.title);
+    $('storyText').innerHTML = STORY.text.map(p => `<p>${esc(t(p)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
+    showStory();
+    $('fit').textContent = ui.fit;
+    $('q').placeholder = ui.find;
+    for (const [id, label] of [['q', ui.find], ['view', ui.canvas], ['zoom', ui.zoom], ['in', ui.zoomIn], ['out', ui.zoomOut]]) $(id).setAttribute('aria-label', label);
+    stage.innerHTML = `<svg class="links" width="1" height="1" aria-hidden="true"><path/></svg>${Array.from({ length: layers }, (_, i) => `<div class="layer"><b>${ui.layer} ${i + 1}</b>${esc(t(GENERATIONS[i]?.name))}</div>`).join('')}${[...people.values()].map(p => `<button type="button" class="who d${p.depth % 8}${p.blank ? ' blank' : ''}" data-id="${esc(p.id)}">${picture(p)}<b>${esc(nameOf(p))}</b>${flag(p.country)}<time>${esc(lifespan(p))}</time><em>${esc(t(p.bio))}</em></button>`).join('')}`;
+    cards = [...stage.querySelectorAll('.who')];
+    labels = [...stage.querySelectorAll('.layer')];
+    showMode();
+    showColors();
+    layout();
+    mark();
+    filter();
+  }
+  function label(id, icon, text) {
+    $(id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${text}</span>`;
+    $(id).title = text;
+  }
+  const mark = () => cards.forEach(c => {
+    c.classList.toggle('on', c.dataset.id === selected);
+    c.classList.toggle('line', ancestors.has(c.dataset.id));
+  });
+
+  const root = document.documentElement;
+  const isDark = () => getComputedStyle(root).colorScheme === 'dark' || (getComputedStyle(root).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  // The button names the mode it switches to.
+  function showMode() {
+    const icon = isDark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>' : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>';
+    label('mode', icon, isDark() ? UI[lang].day : UI[lang].night);
+  }
+  // The description opens in full where there is room, and as a short preview on small screens.
+  const roomy = matchMedia('(min-width: 960px) and (min-height: 700px)');
+  let storyOpen = { open: true, shut: false }[recall('story')] ?? roomy.matches;
+  function showStory() {
+    $('story').classList.toggle('shut', !storyOpen);
+    $('story').scrollTop = 0;
+    $('more').textContent = storyOpen ? UI[lang].less : UI[lang].more;
+    $('more').setAttribute('aria-expanded', storyOpen);
+  }
+  function setStory(open) {
+    storyOpen = open;
+    remember('story', open ? 'open' : 'shut');
+    showStory();
+  }
+  $('more').onclick = () => setStory(!storyOpen);
+
+  function toggleMenu(open) {
+    $('links').classList.toggle('open', open);
+    $('menu').setAttribute('aria-expanded', open);
+  }
+  $('menu').onclick = () => toggleMenu(!$('links').classList.contains('open'));
+  $('links').addEventListener('click', () => toggleMenu(false));
+  addEventListener('pointerdown', e => { if (!e.target.closest('header')) toggleMenu(false); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !$('links').classList.contains('open')) return;
+    toggleMenu(false);
+    $('menu').focus();
+  });
+  $('goStory').onclick = () => { setStory(true); $('more').focus(); };
+  $('goTree').onclick = () => { setStory(false); showAll(); view.focus(); };
+
+  const color = () => root.dataset.color || 'sage';
+  function showColors() {
+    const ui = UI[lang];
+    label('paint', '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.7-1.600.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12v.01M9.500 7.500v.01M14.500 7.500v.01"/>', '');
+    $('paint').title = ui.color;
+    $('paint').setAttribute('aria-label', ui.color);
+    $('swatches').setAttribute('aria-label', ui.color);
+    $('swatches').innerHTML = Object.entries(ui.colors).map(([key, name]) => `<button type="button" data-color="${key}" aria-pressed="${key === color()}"><i></i>${name}</button>`).join('');
+  }
+  function toggleColors(open) {
+    $('swatches').hidden = !open;
+    $('paint').setAttribute('aria-expanded', open);
+  }
+  if (Object.hasOwn(UI.en.colors, recall('color') ?? '')) root.dataset.color = recall('color');
+  $('paint').onclick = () => toggleColors($('swatches').hidden);
+  // The menu stays open after a choice so themes can be compared.
+  $('swatches').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    root.dataset.color = b.dataset.color;
+    remember('color', b.dataset.color);
+    for (const s of $('swatches').children) s.setAttribute('aria-pressed', s === b);
+  };
+  addEventListener('pointerdown', e => { if (!e.target.closest('#colors')) toggleColors(false); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || $('swatches').hidden) return;
+    toggleColors(false);
+    $('paint').focus();
+  });
+  if (['light', 'dark'].includes(recall('mode'))) root.dataset.mode = recall('mode');
+  $('mode').onclick = () => {
+    root.dataset.mode = isDark() ? 'light' : 'dark';
+    remember('mode', root.dataset.mode);
+    showMode();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showMode);
+  const themeWatch = new MutationObserver(showMode);
+  themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  $('lang').onchange = e => { lang = e.target.value; remember('lang', lang); render(); };
+
+  let down = true, size = { w: 0, h: 0 };
+
+  // "Along" runs across siblings; "deep" runs from one generation to the next.
+  function layout() {
+    const along = down ? W : H, deep = down ? H : W, pair = down ? PAIR : 24;
+    const shift = (p, d) => { p.at += d; p.end += d; p.children.forEach(c => shift(c, d)); };
+    function place(p, start) {
+      const unit = p.partner ? along * 2 + pair : along;
+      let next = start;
+      for (const c of p.children) { place(c, next); next = c.end + GAP; }
+      const kids = p.children;
+      p.at = kids.length ? (kids[0].at + kids.at(-1).at + along - unit) / 2 : start;
+      if (p.at < start) { const d = start - p.at; kids.forEach(c => shift(c, d)); p.at = start; next += d; }
+      p.end = Math.max(next - GAP, p.at + unit);
+    }
+    const lead = down ? PAD : 76;
+    let start = lead;
+    roots.forEach(r => { place(r, start); start = r.end + GAP * 2; });
+    const xy = (a, d) => down ? `${a} ${d}` : `${d} ${a}`;
+    const row = depth => depth * (deep + STEP);
+    let path = '';
+    for (const p of people.values()) {
+      const base = p.spouse || p, a = base.at + (p.spouse ? along + pair : 0), d = row(p.depth);
+      [p.x, p.y] = down ? [a, d] : [d, a];
+      if (p.spouse) continue;
+      const mid = d + deep / 2, bus = d + deep + STEP / 2, middle = p.at + (p.partner ? along + pair / 2 : along / 2);
+      if (p.partner) path += `M${xy(p.at + along, mid)}L${xy(p.at + along + pair, mid)}`;
+      if (p.children.length) path += `M${xy(middle, p.partner ? mid : d + deep)}L${xy(middle, bus)}`;
+      for (const c of p.children) path += `M${xy(middle, bus)}L${xy(c.at + along / 2, bus)}L${xy(c.at + along / 2, row(c.depth))}`;
+    }
+    stage.querySelector('.links path').setAttribute('d', path);
+    for (const c of cards) { const p = people.get(c.dataset.id); c.style.left = `${p.x}px`; c.style.top = `${p.y}px`; }
+    labels.forEach((l, i) => { l.style.left = `${down ? 0 : row(i)}px`; l.style.top = `${down ? row(i) + H / 2 - 24 : 0}px`; });
+    const across = Math.max(lead, start - GAP * 2), depth = Math.max(0, row(layers) - STEP);
+    size = down ? { w: across, h: depth } : { w: depth, h: across };
+    label('turn', down ? '<path d="M3 12h18M15 6l6 6-6 6"/>' : '<path d="M12 3v18M6 15l6 6 6-6"/>', down ? UI[lang].across : UI[lang].downward);
+  }
+
+  let x = 0, y = 0, z = 1, touched = false;
+  // What to return to when the canvas changes size and the reader has not moved the tree.
+  let resting = () => home();
+  function showAll() { resting = fit; fit(); }
+  function draw() {
+    // Keep part of the tree on screen so it can never be lost.
+    const keep = 80;
+    x = clamp(x, keep - size.w * z, view.clientWidth - keep);
+    y = clamp(y, keep - size.h * z, view.clientHeight - keep);
+    stage.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+    const cell = 30 * z * (z < 0.5 ? 2 : 1);
+    view.style.backgroundSize = `${cell}px ${cell}px`;
+    view.style.backgroundPosition = `${x}px ${y}px`;
+    $('pct').textContent = `${Math.round(z * 100)}%`;
+  }
+  function zoomAt(factor, px = view.clientWidth / 2, py = view.clientHeight / 2) {
+    const n = clamp(z * factor, MIN, MAX);
+    x = px - (px - x) * n / z; y = py - (py - y) * n / z; z = n;
+    touched = true;
+    draw();
+  }
+  function fit() {
+    const m = 24, bottom = 70, w = view.clientWidth, h = view.clientHeight;
+    z = clamp(Math.min((w - 2 * m) / size.w, (h - m - bottom) / size.h), MIN, 1.5);
+    x = (w - size.w * z) / 2; y = m + (h - m - bottom - size.h * z) / 2;
+    touched = false;
+    draw();
+  }
+  // Opening view: the whole tree, or the founders when the whole tree would be too small to read.
+  function home() {
+    fit();
+    const p = roots[0];
+    if (z >= 0.35 || !p) return;
+    z = 0.7;
+    const wide = down && p.partner ? W * 2 + PAIR : W, tall = !down && p.partner ? H * 2 + 24 : H;
+    x = down ? view.clientWidth / 2 - (p.x + wide / 2) * z : 24;
+    y = down ? 24 : view.clientHeight / 2 - (p.y + tall / 2) * z;
+    draw();
+  }
+  function centre(p, zoom = Math.max(z, 0.8)) {
+    z = zoom; x = view.clientWidth / 2 - (p.x + W / 2) * z; y = view.clientHeight / 2 - (p.y + H / 2) * z;
+    touched = true;
+    draw();
+  }
+
+  // Drag with one pointer, pinch with two. A press that moves is a drag, not a click.
+  const fingers = new Map();
+  let moved = false, origin = null;
+  const point = e => { const r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  view.addEventListener('pointerdown', e => {
+    if (e.button > 1 || e.target.closest('#zoom,#colors')) return;
+    if (e.button === 1) e.preventDefault();
+    if (!fingers.size) { moved = false; origin = point(e); }
+    fingers.set(e.pointerId, point(e));
+  });
+  view.addEventListener('pointermove', e => {
+    const was = fingers.get(e.pointerId);
+    if (!was) return;
+    const now = point(e);
+    if (!moved && fingers.size === 1 && Math.hypot(now.x - origin.x, now.y - origin.y) < 6) return;
+    if (!moved) { moved = true; view.classList.add('drag'); }
+    if (!view.hasPointerCapture(e.pointerId)) view.setPointerCapture(e.pointerId);
+    const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
+    fingers.set(e.pointerId, now);
+    touched = true;
+    if (other) {
+      const before = Math.hypot(was.x - other.x, was.y - other.y) || 1;
+      x += (now.x - was.x) / 2; y += (now.y - was.y) / 2;
+      zoomAt(Math.hypot(now.x - other.x, now.y - other.y) / before, (now.x + other.x) / 2, (now.y + other.y) / 2);
+    } else { x += now.x - was.x; y += now.y - was.y; draw(); }
+  });
+  const lift = e => { fingers.delete(e.pointerId); if (!fingers.size) view.classList.remove('drag'); };
+  addEventListener('pointerup', lift);
+  addEventListener('pointercancel', lift);
+  view.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = point(e), lines = e.deltaMode ? 30 : 1;
+    zoomAt(Math.exp(-clamp(e.deltaY * lines, -120, 120) * (e.ctrlKey ? 0.01 : 0.0016)), p.x, p.y);
+  }, { passive: false });
+  view.addEventListener('scroll', () => view.scrollTo(0, 0));
+  view.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+    if (step) { x += step[0]; y += step[1]; touched = true; draw(); }
+    else if (e.key === '+' || e.key === '=') zoomAt(1.25);
+    else if (e.key === '-') zoomAt(0.8);
+    else if (e.key === '0') showAll();
+    else return;
+    e.preventDefault();
+  });
+  $('in').onclick = () => zoomAt(1.25);
+  $('out').onclick = () => zoomAt(0.8);
+  $('fit').onclick = showAll;
+  $('turn').onclick = () => { down = !down; layout(); resting = home; home(); };
+  stage.addEventListener('focusin', e => {
+    const p = people.get(e.target.dataset.id);
+    if (!p || !e.target.matches(':focus-visible')) return;
+    const l = x + p.x * z, t = y + p.y * z;
+    if (l < 0 || t < 0 || l + W * z > view.clientWidth || t + H * z > view.clientHeight) centre(p, z);
+  });
+
+  const eventList = events => events?.length ? `<dl>${events.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(t(v))}</dd>`).join('')}</dl>` : '';
+  function open(html) {
+    panel.innerHTML = html;
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    $('close').focus();
+  }
+  const closeButton = () => `<button type="button" class="btn" id="close">${UI[lang].close}</button>`;
+
+  function show(id) {
+    const p = people.get(id);
+    if (!p) return;
+    const line = [];
+    if (!p.spouse) for (let at = people.get(p.parent); at; at = people.get(at.parent)) line.push(at);
+    const parent = line[0], ui = UI[lang];
+    selected = id;
+    ancestors = new Set(line.map(a => a.id));
+    mark();
+    const kin = (label, list) => list.length ? `<h3>${label}</h3><div class="kin">${list.map(k => `<button type="button" class="btn" data-id="${esc(k.id)}">${esc(nameOf(k))}</button>`).join('')}</div>` : '';
+    const facts = [[ui.born, [date(p.born), t(p.place)].filter(Boolean).join(', ')], [ui.died, date(p.died)], [ui.work, p.work]].filter(f => f[1]);
+    open(`<div class="top d${p.depth % 8}">${closeButton()}${picture(p)}<h2 id="pname">${esc(nameOf(p))}</h2>${flag(p.country)}</div>
+      <div class="body"><p>${esc(t(p.story || p.bio) || ui.empty)}</p>${eventList(facts)}
+      ${p.events?.length ? `<h3>${ui.events}</h3>${eventList(p.events)}` : ''}
+      ${kin(ui.parents, parent ? [parent, parent.partner].filter(Boolean) : [])}${kin(ui.partner, [p.spouse || p.partner].filter(Boolean))}${kin(ui.children, p.children)}</div>`);
+  }
+  $('hist').onclick = () => open(`<div class="top">${closeButton()}<h2 id="pname">${UI[lang].history}</h2></div><div class="body"><p>${esc(t(FAMILY.intro))}</p>${GENERATIONS.map(g => `<h3>${esc(t(g.name))}</h3>${g.years ? `<small>${esc(t(g.years))}</small>` : ''}<p>${esc(t(g.story) || UI[lang].unwritten)}</p>${eventList(g.events)}`).join('')}</div>`);
+
+  stage.addEventListener('click', e => {
+    const b = e.target.closest('.who');
+    if (b && (!moved || e.detail === 0)) show(b.dataset.id);
+  });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('[data-id]');
+    if (b) { show(b.dataset.id); centre(people.get(b.dataset.id), z); }
+    else if (e.target === panel || e.target.id === 'close') panel.close();
+  });
+
+  const query = () => $('q').value.trim().toLowerCase();
+  const matches = q => cards.filter(c => {
+    const p = people.get(c.dataset.id);
+    return [p.name, p.place, p.work, nameOf(p), t(p.place), t(p.work)].join(' ').toLowerCase().includes(q);
+  });
+  function filter() {
+    const q = query(), hit = new Set(q ? matches(q) : cards);
+    cards.forEach(c => c.classList.toggle('dim', !hit.has(c)));
+    $('found').textContent = !q ? '' : hit.size ? UI[lang].found(hit.size) : UI[lang].none;
+  }
+  $('q').addEventListener('input', filter);
+  $('find').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = query(), first = q && matches(q)[0];
+    if (!first) return;
+    centre(people.get(first.dataset.id));
+    selected = first.dataset.id;
+    ancestors = new Set();
+    mark();
+  });
+
+  render();
+  home();
+  // On rotation or resize, keep whatever was in the middle of the screen in the middle.
+  let seen = { w: view.clientWidth, h: view.clientHeight };
+  const resize = new ResizeObserver(() => {
+    const now = { w: view.clientWidth, h: view.clientHeight };
+    if (touched) { x += (now.w - seen.w) / 2; y += (now.h - seen.h) / 2; draw(); } else resting();
+    seen = now;
+  });
+  resize.observe(view);
+}
+</script>
+</body>
+</html>
