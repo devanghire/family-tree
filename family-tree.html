@@ -15,7 +15,10 @@
 [data-color=rose]{--h:8;--c:.045;--a:300}
 [data-color=gold]{--h:85;--c:.065;--a:30}
 [data-color=violet]{--h:300;--c:.045;--a:260}
-[data-color=grey]{--h:260;--c:.003;--a:255}
+[data-color=teal]{--h:200;--c:.055;--a:35}
+[data-color=saffron]{--h:55;--c:.07;--a:255}
+[data-color=emerald]{--h:160;--c:.06;--a:80}
+[data-color=indigo]{--h:272;--c:.06;--a:70}
 [data-color=multi]{--h:250;--c:.012;--a:255}
 [data-color=multi] :is(.who,.top){--c:.07}
 [data-color=multi] .d0{--h:25}[data-color=multi] .d1{--h:80}[data-color=multi] .d2{--h:150}[data-color=multi] .d3{--h:235}[data-color=multi] .d4{--h:305}[data-color=multi] .d5{--h:195}[data-color=multi] .d6{--h:345}[data-color=multi] .d7{--h:115}
@@ -35,6 +38,12 @@
 /* The reader's own day or night choice wins over the device and the host page */
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* Thin, quiet scrollbars everywhere (standard property first; the -webkit- rules cover older Safari) */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in oklch,var(--soft) 50%,transparent) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in oklch,var(--soft) 50%,transparent);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--soft)}
 html,body{height:100%}
 @supports(height:100dvh){body{height:100dvh}}
 body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,Gelasio,"Times New Roman","Noto Serif Gujarati","Noto Serif Devanagari",serif;overflow:hidden}
@@ -55,23 +64,50 @@ input{width:100%;height:44px;padding:0 12px;border:1px solid var(--edge);border-
 header input,header .btn{background:#ffffff1f;border-color:#ffffff70}
 header .btn.btn:hover{background:#ffffff38}
 header ::placeholder{color:#fff;opacity:.85}
-#lang option{background:var(--bar);color:var(--ink)}
+:is(#lang,#design) option{background:var(--bar);color:var(--ink)}
 #menu{display:none}
 .btn svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:hover{background:var(--card)}
 #err{flex:none;background:#8f1431;color:#fff;padding:10px 16px;max-height:30%;overflow:auto}
 #err ul{margin:4px 0 0;padding-left:20px}
 /* Description bar */
-#story{flex:none;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,4fr);gap:6px 32px;padding:16px;background:var(--card);border-bottom:1px solid var(--edge);max-height:45%;overflow-y:auto}
-#story h2{font-size:22px;line-height:1.2;text-wrap:balance}
-#more{margin-top:10px;background:none;border-color:var(--soft)}
-#storyText{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;font-size:16px;line-height:1.5}
-#story.shut{align-items:center;padding-block:8px;grid-template-columns:auto minmax(0,1fr)}
-#story.shut>div:first-child{display:flex;align-items:center;gap:16px}
-#story.shut #more{margin:0;flex:none}
-#story.shut #storyText{display:block}
-#story.shut p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#story.shut p+p{display:none}
+/* The full story: a frosted-glass card over the blurred page */
+dialog.glass{margin:auto;width:min(580px,calc(100% - 32px));height:auto;max-height:min(86vh,760px);border-radius:18px;overflow:auto;
+background:color-mix(in oklch,var(--bg) 22%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+border:1px solid color-mix(in oklch,#fff 55%,transparent);box-shadow:0 30px 80px #00000040,inset 0 1px 0 #ffffff59}
+dialog.glass.wide{width:min(960px,calc(100% - 32px))}
+dialog.glass::backdrop{background:#0a121a1f;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+dialog.glass .top{background:transparent;border-bottom:1px solid color-mix(in oklch,var(--ink) 14%,transparent);padding:22px 28px 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+dialog.glass .top.bare{border-bottom:0;padding-bottom:0}
+dialog.glass .top.bare+.body{padding-top:8px}
+dialog.glass .top h2{font-size:28px;line-height:1.2}
+dialog.glass .body{padding:20px 28px 28px;font-size:17px;line-height:1.7}
+dialog.glass #close{background:color-mix(in oklch,var(--bg) 40%,transparent);border-color:color-mix(in oklch,var(--ink) 25%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){dialog.glass{background:var(--bg)}}
+.storyBody strong{color:var(--pick)}
+.storyBody p+p{margin-top:14px}
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.about section{padding:18px 22px 20px;border-radius:14px;background:color-mix(in oklch,var(--bg) 82%,transparent);border:1px solid color-mix(in oklch,var(--ink) 12%,transparent);box-shadow:0 1px 3px #0000000f}
+.body .about h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding-bottom:12px;font-size:19px;line-height:1.3;border-bottom:1px solid color-mix(in oklch,var(--ink) 12%,transparent)}
+.about h3::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;background:var(--date)}
+.heritage{margin:0;display:block}
+.heritage>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px;padding:13px 0;border-bottom:1px solid color-mix(in oklch,var(--ink) 9%,transparent)}
+.heritage>div:last-child{border-bottom:0;padding-bottom:0}
+.heritage dt{font-size:14px;font-weight:700;line-height:1.4;color:var(--date)}
+.heritage dd{margin:0;display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.heritage b{font-size:17px}
+.heritage span{font-size:14.5px;color:var(--soft)}
+.heritage a{align-self:flex-start;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:var(--pick);text-decoration:none;border:1px solid color-mix(in oklch,var(--pick) 40%,transparent)}
+.heritage a:hover{background:color-mix(in oklch,var(--pick) 12%,transparent)}
+.rulesIntro{margin:10px 0 4px;font-size:15px;line-height:1.55;color:var(--soft)}
+.rules{list-style:none;counter-reset:rule;margin:0;padding:0}
+.rules li{counter-increment:rule;display:flex;align-items:flex-start;gap:14px;padding:13px 0;font-size:16px;line-height:1.6;border-bottom:1px solid color-mix(in oklch,var(--ink) 9%,transparent)}
+.rules li:last-child{border-bottom:0;padding-bottom:0}
+.rules li::before{content:counter(rule);flex:none;width:28px;height:28px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--pick);color:var(--bg)}
+@media(max-width:767px){.about{grid-template-columns:minmax(0,1fr);gap:14px}.about section{padding:14px 16px 16px}.heritage>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.kicker{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--date)}
+:is(:lang(gu),:lang(mr)) .kicker{letter-spacing:0;font-size:13px}
 
 /* Gujarati and Marathi letters are taller than Latin ones */
 :is(:lang(gu),:lang(mr)) :is(h1,h2,h3){line-height:1.35}
@@ -101,6 +137,42 @@ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradien
 .code{font-size:13px;margin:3px 0}
 .who time{font-size:13px;color:var(--date)}
 .who em{font-size:13px;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* Tree designs, chosen from the View menu */
+#stage :is(.who,.fold)[hidden]{display:none}
+#stage svg.links .rings{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:3 7}
+#stage:is([data-design=list],[data-design=fan]) .layer{display:none}
+.fold{position:absolute;z-index:1;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fold svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+.fold:hover{border-color:var(--pick);color:var(--pick)}
+/* Compact: name and years in a pill */
+[data-design=compact] .who{height:62px;padding:8px 12px;justify-content:center;border-radius:31px}
+[data-design=compact] .who :is(.pic,.flag,.code,em){display:none}
+[data-design=compact] .who b{margin:0;max-width:100%;max-height:none;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-design=compact] .who time{font-size:12px}
+/* Portraits and fan: round photo, no card box */
+:is([data-design=portrait],[data-design=fan]) .who{background:none;border:0;box-shadow:none;padding:6px 4px 0}
+[data-design=portrait] .who{width:130px;height:168px}
+[data-design=fan] .who{width:104px;height:136px}
+.who .also{display:none}
+[data-design=fan] .who .also{display:block;margin-top:2px;padding:0 5px;border-radius:5px;font-size:11px;line-height:1.3;color:var(--soft);background:color-mix(in oklch,var(--bg) 85%,transparent);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-design=fan] .who b{margin-top:8px;font-size:13.5px;line-height:1.2;max-height:33px}
+[data-design=fan] .who time{font-size:12px}
+:is([data-design=portrait],[data-design=fan]) .who .pic{width:84px;height:84px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--edge)}
+[data-design=fan] .who .pic{width:56px;height:56px;font-size:19px}
+:is([data-design=portrait],[data-design=fan]) :is(.who:hover,.who.line) .pic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pick)}
+:is([data-design=portrait],[data-design=fan]) .who.on .pic{box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--pick)}
+:is([data-design=portrait],[data-design=fan]) .who.blank .pic{box-shadow:none;outline:2px dashed var(--soft);outline-offset:3px}
+:is([data-design=portrait],[data-design=fan]) .who :is(.flag,.code,em){display:none}
+:is([data-design=portrait],[data-design=fan]) .who :is(b,time){padding:0 6px;border-radius:6px;background:color-mix(in oklch,var(--bg) 85%,transparent)}
+:is([data-design=portrait],[data-design=fan]) .who b{margin-top:10px}
+/* List: one row per person, indented by generation */
+[data-design=list] .who{width:320px;height:58px;padding:6px 14px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-content:center;align-items:center;text-align:left;border-radius:10px}
+[data-design=list] .who .pic{grid-row:1/3;width:42px;height:42px;font-size:15px}
+[data-design=list] .who b{grid-column:2;margin:0;max-height:none;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-design=list] .who em{grid-column:2;grid-row:2;margin:0;font-size:12.5px;-webkit-line-clamp:1;color:var(--soft)}
+[data-design=list] .who time{grid-column:3;grid-row:1/3;white-space:nowrap}
+[data-design=list] .who :is(.flag,.code){display:none}
 #zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;background:var(--bar);border:1px solid var(--edge);border-radius:8px;overflow:hidden;cursor:default}
 #zoom button{height:44px;min-width:44px;padding:0 12px;border:0;background:none}
 #zoom button:hover{background:var(--card)}
@@ -108,7 +180,6 @@ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradien
 #zoom output{width:52px;text-align:center;font-size:14px}
 #zoom svg{display:block;width:18px;stroke:currentColor;stroke-width:2;fill:none;margin:auto}
 #colors{position:absolute;left:16px;bottom:16px;cursor:default;display:flex;gap:8px;align-items:end}
-#turn{min-height:46px}
 #note{position:absolute;right:16px;top:10px;max-width:calc(100% - 32px);font-size:14px;color:var(--soft);text-align:right;pointer-events:none}
 #paint{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:8px}
 #paint span{display:none}
@@ -123,14 +194,59 @@ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradien
 #found{position:absolute;left:16px;top:12px;z-index:1;padding:4px 10px;border-radius:5px;background:var(--pick);color:var(--bg);font-size:14px}
 #found:empty{display:none}
 
-/* Side panel: a person, or the family history */
+/* ============ Motion ============ */
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.6) rotate(-4deg)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes march{to{stroke-dashoffset:-60}}
+@keyframes ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.18)}}
+@keyframes sheen{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+/* Cards burst in generation by generation; lines draw themselves after them */
+.who.enter{animation:pop .65s cubic-bezier(.2,1.25,.35,1) backwards;animation-delay:var(--delay,0ms)}
+#stage svg.links .lines.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--line-delay,0s)}
+#stage svg.links .rings{animation:march 9s linear infinite}
+/* Lift on hover; morph into place when the view changes or a branch folds */
+.who{transition:transform .25s cubic-bezier(.2,1.4,.4,1),box-shadow .25s,border-color .25s,background-color .4s,color .4s}
+.who:hover{transform:translateY(-5px) scale(1.05);z-index:2}
+[data-design=list] .who:hover{transform:translateX(6px)}
+#stage.morph .who{transition:left .7s cubic-bezier(.65,0,.25,1),top .7s cubic-bezier(.65,0,.25,1),width .7s,height .7s,transform .25s cubic-bezier(.2,1.4,.4,1),box-shadow .25s,border-color .25s,background-color .4s,color .4s}
+#stage.morph .who .pic{transition:width .7s,height .7s,box-shadow .25s}
+#stage.glide{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+/* The selected person pulses */
+.who.on::after{content:"";position:absolute;inset:-7px;border-radius:12px;border:2px solid var(--pick);animation:ping 1.5s ease-out infinite;pointer-events:none}
+:is([data-design=portrait],[data-design=fan]) .who.on::after{inset:-2px 50%;width:94px;height:94px;margin-left:-47px;border-radius:50%}
+[data-design=fan] .who.on::after{width:66px;height:66px;margin-left:-33px}
+[data-design=compact] .who.on::after{border-radius:38px}
+/* A gold sheen sweeps across the family name */
+h1{background:linear-gradient(100deg,#fff 42%,oklch(.88 .12 85) 50%,#fff 58%) 120% 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite}
+/* Pop-ups spring open over a fading backdrop; their contents rise in one after another */
+dialog.glass[open]{animation:cardIn .45s cubic-bezier(.2,1.2,.35,1)}
+dialog.glass[open]::backdrop{animation:fade .35s ease}
+dialog.glass[open] :is(.top,.body>*,.about section,.heritage>div,.rules li){animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+dialog.glass[open] .body>*:nth-child(2),dialog.glass[open] .about section+section{animation-delay:.08s}
+dialog.glass[open] .body>*:nth-child(3){animation-delay:.14s}
+dialog.glass[open] .body>*:nth-child(n+4){animation-delay:.2s}
+dialog.glass[open] .heritage>div:nth-child(2),dialog.glass[open] .rules li:nth-child(2){animation-delay:.12s}
+dialog.glass[open] .heritage>div:nth-child(3),dialog.glass[open] .rules li:nth-child(3){animation-delay:.18s}
+dialog.glass[open] .heritage>div:nth-child(n+4),dialog.glass[open] .rules li:nth-child(n+4){animation-delay:.24s}
+/* Buttons and boxes respond to the pointer */
+.btn,#zoom button,#links button,input{transition:background-color .2s,border-color .2s,transform .15s,color .4s}
+.btn:active,#zoom button:active,#links button:active{transform:scale(.94)}
+header,#zoom,#swatches,body{transition:background-color .45s,color .45s}
+/* People who ask their device for less motion get none of this */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}h1{color:#fff}}
+/* Pop-up card base: a person, or a navbar page (glass styles above) */
 dialog{margin:0 0 0 auto;width:min(420px,100%);max-width:none;height:100%;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto}
 dialog::backdrop{background:#0c1c1555}
 .top{color:var(--ink);background:var(--card);padding:16px 24px 22px}
 .top .pic{width:120px;height:120px;font-size:40px;margin-bottom:14px}
 .top h2{font-size:30px;overflow-wrap:anywhere}
 .top .flag{width:30px;height:20px;margin-top:10px}
-#close{float:right}
+#close{float:right;width:34px;height:34px;min-height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;border-color:transparent;opacity:.75}
+#close:hover{opacity:1;background:color-mix(in oklch,var(--ink) 10%,transparent)}
+#close svg{width:18px;height:18px;margin:0;pointer-events:none}
 .body{padding:22px 24px 40px}
 .body h3{font-size:20px;margin:26px 0 8px}
 .body h3:first-child{margin-top:0}
@@ -138,44 +254,50 @@ dialog::backdrop{background:#0c1c1555}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:14px 0 0}
 dt{font-weight:700}dd{margin:0}
 .kin{display:flex;flex-wrap:wrap;gap:8px}
+.contact{display:grid;gap:10px}
+.contact div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.contact span{flex:1 1 160px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.contact .btn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;font-size:14px;text-decoration:none;color:inherit}
+.contact .btn svg{width:16px;height:16px;margin-right:6px;vertical-align:0}
 
 /* Screen sizes: links in the bar on laptops and up; a menu button below that; two rows on phones */
-@media(max-width:1179px){#mode span,#turn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#mode svg,#turn svg{margin:0}}
+#mode span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mode.btn{width:32px;min-height:32px;height:32px;padding:0;display:grid;place-items:center;flex:none;border-radius:6px}
+#mode svg{width:15px;height:15px;margin:0}
+#q{height:32px;padding:0 10px;font-size:13px;border-radius:6px}
+:is(#lang,#design).btn{min-height:32px;height:32px;padding:0 6px;font-size:13px;border-radius:6px}
+header form{flex-basis:170px}
+/* Same compact size on every screen. Touch phones keep 16px text in the search box so iPhones do not zoom the page when it is tapped. */
+@media(pointer:coarse){#q{font-size:16px}}
+@media(max-width:959px){#menu.btn{width:32px;min-height:32px;height:32px;padding:0;display:grid;place-items:center}#menu svg{width:16px;height:16px}}
 @media(max-width:959px){
 h1{flex:1}
 #menu{display:block}#menu span{display:none}#menu svg{margin:0}
 #links{display:none;position:absolute;top:100%;right:0;min-width:240px;flex-direction:column;padding:8px;background:var(--nav);box-shadow:0 10px 24px #0004}
 #links.open{display:flex}
 #links button{text-align:left;min-height:48px}
-#storyText{grid-template-columns:1fr}
 }
 @media(max-width:767px),(max-height:500px){
 header{gap:8px;padding:8px 12px}header .btn{padding:0 12px}h1{font-size:21px}
 #zoom{right:12px;bottom:12px}#colors{left:12px;bottom:12px;flex-direction:column-reverse;align-items:start}
-#story,#story.shut{padding:10px 12px;grid-template-columns:minmax(0,1fr)}
-#story{max-height:55%}
-#story>div:first-child,#story.shut>div:first-child{display:flex;gap:12px;align-items:center;justify-content:space-between}
-#story h2{font-size:18px}
-#more{margin:0;flex:none}
-#story.shut p{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-#story.shut p+p{display:none}
+dialog.glass .top{padding:18px 18px 14px}dialog.glass .body{padding:16px 18px 22px;font-size:16px}
 #note{font-size:13px;left:12px;right:12px;top:6px;text-align:center;max-width:none}
 }
-@media(max-width:599px){header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}#mode{grid-area:1/2}#menu{grid-area:1/3}#find{grid-area:2/1}#lang{grid-area:2/2/3/4}}
-@media(max-height:500px){#story.shut #storyText,#note{display:none}#story.shut{padding-block:4px}.top .pic{width:84px;height:84px}}
-@media(min-width:2200px){header,#story,#zoom,#colors,dialog{zoom:1.3}}
+@media(max-width:599px){header{flex-wrap:wrap}h1{order:0;flex:1 1 calc(100% - 120px);margin-right:0}#mode{order:1}#menu{order:2}#find{order:3;flex:1 1 120px}#design{order:4}#lang{order:5}:is(#design,#lang).btn{flex:0 1 auto;max-width:118px}}
+@media(max-height:500px){#note{display:none}.top .pic{width:84px;height:84px}}
+@media(min-width:2200px){header,#zoom,#colors,dialog{zoom:1.3}}
 </style>
 </head>
 <body>
 <header>
   <h1 id="title"></h1>
-  <nav id="links"><button type="button" id="goTree"></button><button type="button" id="goStory" aria-controls="story"></button><button type="button" id="hist"></button></nav>
+  <nav id="links"><button type="button" id="goTree"></button><button type="button" id="goAbout" aria-haspopup="dialog"></button><button type="button" id="goStory" aria-haspopup="dialog"></button></nav>
   <form id="find" role="search"><input id="q" type="search" autocomplete="off"></form>
   <select class="btn" id="lang" aria-label="Language / ભાષા / भाषा"><option value="en" lang="en">English</option><option value="gu" lang="gu">ગુજરાતી</option><option value="mr" lang="mr">मराठी</option></select>
+  <select class="btn" id="design"></select>
   <button type="button" class="btn" id="mode"></button>
   <button type="button" class="btn" id="menu" aria-expanded="false" aria-controls="links"></button>
 </header>
-<section id="story" aria-labelledby="storyTitle"><div><h2 id="storyTitle"></h2><button type="button" class="btn" id="more" aria-controls="storyText"></button></div><div id="storyText"></div></section>
 <div id="err" role="alert" hidden></div>
 <main id="view" tabindex="0">
   <div id="stage"></div>
@@ -183,7 +305,6 @@ header{gap:8px;padding:8px 12px}header .btn{padding:0 12px}h1{font-size:21px}
   <div id="found" aria-live="polite"></div>
   <div id="colors">
     <button type="button" class="btn" id="paint" aria-expanded="false" aria-controls="swatches"></button>
-    <button type="button" class="btn" id="turn"></button>
     <div id="swatches" role="group" hidden></div>
   </div>
   <div id="zoom" role="group">
@@ -208,6 +329,8 @@ header{gap:8px;padding:8px 12px}header .btn{padding:0 12px}h1{font-size:21px}
      photo        image path; without one, the card shows a drawing or initials
      bio          one short line for the card
      place, work, story, events: [[year, 'what happened'], ...]  shown when selected
+     phone        contact number with country code, such as '+91 98765 43210';
+                  for more than one: ['+91 98765 43210', '+91 99887 76655']. Shows Call and WhatsApp buttons.
      partner      { name, plus any of the fields above }
      blank: true  shows a dashed card for a name you do not have yet; delete it once you fill in the name
      look         sample drawing only: 'skin hair style clothes'; delete it for real people
@@ -221,13 +344,35 @@ const FAMILY = {
   note: '',
 };
 
-// The description bar under the navbar. Put **two stars** around words to make them bold.
+// The story opened from the navbar button (menu is its label). Put **two stars** around words to make them bold.
 const STORY = {
-  menu: 'Arrival in Vadodara',
+  menu: 'History',
+  kicker: '1732–1734 · Family origins',
   title: 'Arrival of the Hire Family in Vadodara',
   text: [
     'During the Maratha takeover of Vadodara (1732–1734 AD), under the leadership of Pilajirao Gaekwad and Damajirao Gaekwad, several groups accompanied the Maratha forces. Among them was the **Mashalchi group (Royal Torchbearers)**, responsible for carrying torches during royal processions and official ceremonies.',
     'According to the Hire family’s history, **Nathuji Hire**, along with other members of the family, came to Vadodara as part of this Mashalchi group. Their arrival marked the beginning of the Hire family’s association with Vadodara and the Gaekwad royal establishment.',
+  ],
+};
+
+// The About page, opened from the navbar. Same rules as STORY.
+const ABOUT = {
+  menu: 'About',
+  text: [],
+  // Family heritage tiles: [label, name, place, map link]. Leave place or map as '' if there is none.
+  heritageTitle: 'Family heritage',
+  heritage: [
+    ['Family Goddess (Kul Devi)', 'Bijasani Devi', 'Badi Bijasan Mata Mandir, Sendhwa, Madhya Pradesh', 'https://maps.app.goo.gl/y7jyePqcC7EzEK6J9'],
+    ['Family Deity (Kul Devta)', 'Khandoba', 'Shri Khandoba Temple, Jejuri, Maharashtra', 'https://maps.app.goo.gl/jjjK4ARkDcdoLEJm7'],
+    ['Lineage (Gotra)', 'Shankeshwer', '', ''],
+    ['Lineage (Vansh)', 'Naag Vanshi', '', ''],
+  ],
+  // Family rules, shown as a numbered list below the heritage tiles.
+  rulesTitle: 'Basic rules followed in the Hire family',
+  rulesIntro: 'These customs are followed by our family, as our grandparents followed them:',
+  rules: [
+    'Do not cut hair or nails on Monday.',
+    'Do not wear black or blue clothes when going to the temple or doing pooja. Wear saffron, yellow or white for pooja.',
   ],
 };
 
@@ -264,48 +409,48 @@ const PEOPLE = [
 
   // Layer 6
   { id: 'prabhaker', parent: 'marutirao', name: 'Prabhaker Hire',
-    partner: { name: 'Sudhabai Hire' } },
+    partner: { name: 'Sudhabai Hire' } ,phone: '+91 00000 00000' },
   { id: 'khaderao', parent: 'marutirao', name: 'Khaderao Hire',
-    partner: { name: 'Asha Hire' } },
-  { id: 'vinayak', parent: 'marutirao', name: 'Vinayak Hire',
-    partner: { name: 'Nalini Hire' } },
+    partner: { name: 'Asha Hire' } ,phone: '+91 00000 00000' },
+  { id: 'vinayak', parent: 'marutirao', name: 'Vinayak Hire',born: 1950, died: 'alive', 
+    partner: { name: 'Nalini Hire', phone: '+91 99983 34669',born: 1964, died: 'alive' } ,phone: '+91 99983 34669' },
   { id: 'narendra', parent: 'marutirao', name: 'Narendra Hire',
-    partner: { name: 'Chaya Hire' } },
+    partner: { name: 'Chaya Hire' }, phone: '+91 97241 51379' },
   { id: 'mahendra', parent: 'marutirao', name: 'Mahendra Hire',
-    partner: { name: 'Jyoti Hire' } },
+    partner: { name: 'Jyoti Hire' } ,phone: '+91 99784 47490' },
   { id: 'sunil', parent: 'marutirao', name: 'Sunil Hire',
-    partner: { name: 'Manisha Hire' } },
-  { id: 'sulbha', parent: 'marutirao', name: 'Sulbha Hire' },
+    partner: { name: 'Manisha Hire' ,phone: '+91 99986 22900' } ,phone: '+91 95747 04336' },
+  { id: 'sulbha', parent: 'marutirao', name: 'Sulbha Hire',phone: '+91 81282 38133' },
   { id: 'nandini', parent: 'marutirao', name: 'Nandini Hire' },
   { id: 'shakuntala', parent: 'narharirao', name: 'Shakuntala Hire' },
 
   // Layer 7
-  { id: 'rahul', parent: 'prabhaker', name: 'Rahul Hire',
-    partner: { name: 'Harshada Hire' } },
-  { id: 'archana', parent: 'prabhaker', name: 'Archana Hire' },
-  { id: 'milind', parent: 'khaderao', name: 'Milind Hire',
-    partner: { name: 'Leena Hire' } },
-  { id: 'parag', parent: 'khaderao', name: 'Parag Hire',
-    partner: { name: 'Dhanashri Hire' } },
-  { id: 'madhuri', parent: 'khaderao', name: 'Madhuri Hire' },
-  { id: 'gayatri', parent: 'vinayak', name: 'Gayatri Hire' },
-  { id: 'aarti', parent: 'vinayak', name: 'Aarti Hire' },
-  { id: 'devang', parent: 'vinayak', name: 'Devang Hire',
-    partner: { name: 'Priyanka Hire' } },
-  { id: 'kalyani', parent: 'narendra', name: 'Kalyani Hire' },
+  { id: 'rahul', parent: 'prabhaker', name: 'Rahul Hire',phone: '+91 99783 44972',
+    partner: { name: 'Harshada Hire',phone: '+91 87329 61698' } },
+  { id: 'archana', parent: 'prabhaker', name: 'Archana Hire',phone: '+91 91465 71909' },
+  { id: 'milind', parent: 'khaderao', name: 'Milind Hire',phone: '+91 98254 64969',
+    partner: { name: 'Leena Hire' ,phone: '+91 90990 24662'} },
+  { id: 'parag', parent: 'khaderao', name: 'Parag Hire', phone: '+91 94281 73258 ',
+    partner: { name: 'Dhanashri Hire',phone: '+91 98601 88162' } },
+  { id: 'madhuri', parent: 'khaderao', name: 'Madhuri Hire',phone: '+91 88668 83542' },
+  { id: 'gayatri', parent: 'vinayak', name: 'Gayatri Hire',phone: '+91 97264 79399',born: 1985, died: 'alive' },
+  { id: 'aarti', parent: 'vinayak', name: 'Aarti Hire',phone: '+91 63530 57919',born: 1988, died: 'alive' },
+  { id: 'devang', parent: 'vinayak', name: 'Devang Hire',born: 1990, died: 'alive',
+    partner: { name: 'Priyanka Hire' ,phone: '+91 99741 67305' ,born: 1993, died: 'alive'} },
+  { id: 'kalyani', parent: 'narendra', name: 'Kalyani Hire',phone: '+91 99789 60218' },
   { id: 'krishna', parent: 'narendra', name: 'Krishna Hire' },
   { id: 'bhupendra', parent: 'narendra', name: 'Bhupendra Hire' },
-  { id: 'priyanka', parent: 'mahendra', name: 'Priyanka Hire' },
-  { id: 'kalindi', parent: 'mahendra', name: 'Kalindi Hire' },
-  { id: 'nitish', parent: 'mahendra', name: 'Nitish Hire' },
-  { id: 'mansi', parent: 'sunil', name: 'Mansi Hire' },
-  { id: 'aditya', parent: 'sunil', name: 'Aditya Hire' },
+  { id: 'priyanka', parent: 'mahendra', name: 'Priyanka Hire',phone: '+91 98243 03812' },
+  { id: 'kalindi', parent: 'mahendra', name: 'Kalindi Hire' ,phone: '+91 99251 23572'},
+  { id: 'nitish', parent: 'mahendra', name: 'Nitish Hire',phone: '+91 99131 39177' },
+  { id: 'mansi', parent: 'sunil', name: 'Mansi Hire' ,phone: '+91 96016 04957',born: 1995, died: 'alive'},
+  { id: 'aditya', parent: 'sunil', name: 'Aditya Hire',phone: '+91 97245 93213',born: 1998, died: 'alive' },
 
   // Layer 8
   { id: 'vani', parent: 'rahul', name: 'Vani Hire' },
   { id: 'brinda', parent: 'rahul', name: 'Brinda Hire' },
   { id: 'vedant', parent: 'milind', name: 'Vedant Hire' },
-  { id: 'manasvi', parent: 'devang', name: 'Manasvi Hire' },
+  { id: 'manasvi', parent: 'devang', name: 'Manasvi Hire',born: 2025, died: 'alive' },
 ];
 
 // years, story and events are optional; a chapter without a story says it is still to be written.
@@ -332,8 +477,30 @@ const WORDS = {
   'Dashed cards are waiting for names.': ['તૂટક રેખાવાળાં કાર્ડમાં નામ ઉમેરવાનાં બાકી છે.', 'तुटक रेषांच्या कार्डांमध्ये नावे भरायची बाकी आहेत.'],
   'The Hire family in Vadodara, one generation at a time.': ['વડોદરામાં હિરે પરિવાર, પેઢી દર પેઢી.', 'वडोदऱ्यातील हिरे कुटुंब, पिढी दर पिढी.'],
 
+  // About
+  'About': ['પરિચય', 'माहिती'],
+  'Family heritage': ['કુળ પરંપરા', 'कुळ परंपरा'],
+  'Family Goddess (Kul Devi)': ['કુળદેવી', 'कुलदेवी'],
+  'Bijasani Devi': ['બીજાસણી દેવી', 'बिजासनी देवी'],
+  'Badi Bijasan Mata Mandir, Sendhwa, Madhya Pradesh': ['બડી બીજાસણ માતા મંદિર, સેંધવા, મધ્ય પ્રદેશ', 'बडी बिजासन माता मंदिर, सेंधवा, मध्य प्रदेश'],
+  'Family Deity (Kul Devta)': ['કુળદેવતા', 'कुलदैवत'],
+  'Khandoba': ['ખંડોબા', 'खंडोबा'],
+  'Shri Khandoba Temple, Jejuri, Maharashtra': ['શ્રી ખંડોબા મંદિર, જેજુરી, મહારાષ્ટ્ર', 'श्री खंडोबा मंदिर, जेजुरी, महाराष्ट्र'],
+  'Lineage (Gotra)': ['ગોત્ર', 'गोत्र'],
+  'Shankeshwer': ['શંખેશ્વર', 'शंखेश्वर'],
+  'Lineage (Vansh)': ['વંશ', 'वंश'],
+  'Naag Vanshi': ['નાગવંશી', 'नागवंशी'],
+  'Open in Maps': ['નકશામાં જુઓ', 'नकाशात पहा'],
+  'Basic rules followed in the Hire family': ['હિરે પરિવારમાં પાળવાના મૂળભૂત નિયમો', 'हिरे कुटुंबात पाळायचे मूलभूत नियम'],
+  'These customs are followed by our family, as our grandparents followed them:': ['આપણા દાદા-દાદી જે રીતે પાળતા હતા, તે રીતે આપણો પરિવાર આ રિવાજો પાળે છે:', 'आपले आजी-आजोबा जसे पाळत असत, तसे आपले कुटुंब हे रीतिरिवाज पाळते:'],
+  'Do not cut hair or nails on Monday.': ['સોમવારે વાળ કે નખ કાપવા નહીં.', 'सोमवारी केस किंवा नखे कापू नयेत.'],
+  'Do not wear black or blue clothes when going to the temple or doing pooja. Wear saffron, yellow or white for pooja.': [
+    'મંદિરે જતી વખતે કે પૂજા કરતી વખતે કાળાં કે વાદળી કપડાં પહેરવાં નહીં. પૂજા માટે કેસરી, પીળાં કે સફેદ કપડાં પહેરો.',
+    'मंदिरात जाताना किंवा पूजा करताना काळे किंवा निळे कपडे घालू नयेत. पूजेसाठी केशरी, पिवळे किंवा पांढरे कपडे घालावेत.'],
+
   // Description bar
-  'Arrival in Vadodara': ['વડોદરામાં આગમન', 'वडोदऱ्यात आगमन'],
+  'History': ['ઇતિહાસ', 'इतिहास'],
+  '1732–1734 · Family origins': ['1732–1734 · પરિવારનું મૂળ', '1732–1734 · कुटुंबाचे मूळ'],
   'Arrival of the Hire Family in Vadodara': ['હિરે પરિવારનું વડોદરામાં આગમન', 'हिरे कुटुंबाचे वडोदऱ्यात आगमन'],
   'During the Maratha takeover of Vadodara (1732–1734 AD), under the leadership of Pilajirao Gaekwad and Damajirao Gaekwad, several groups accompanied the Maratha forces. Among them was the **Mashalchi group (Royal Torchbearers)**, responsible for carrying torches during royal processions and official ceremonies.': [
     'પિલાજીરાવ ગાયકવાડ અને દામાજીરાવ ગાયકવાડના નેતૃત્વ હેઠળ મરાઠાઓએ વડોદરા પર કબજો કર્યો (ઈ.સ. 1732–1734) ત્યારે મરાઠા સેના સાથે અનેક જૂથો આવ્યાં હતાં. તેમાં **મશાલચી જૂથ (રાજવી મશાલધારકો)** પણ હતું, જે રાજવી સવારીઓ અને સત્તાવાર સમારંભોમાં મશાલો લઈ ચાલવાની જવાબદારી સંભાળતું હતું.',
@@ -391,7 +558,17 @@ const FLAGS = {
 
 <script>
 {
-  const W = 150, H = 218, PAIR = 50, GAP = 26, STEP = 84, PAD = 180;
+  // Card size and spacing for each tree design (MID: height of the partner line, when not half way down).
+  const DESIGNS = {
+    cards: { W: 150, H: 218, PAIR: 50, GAP: 26, STEP: 84 },
+    across: { W: 150, H: 218, PAIR: 50, GAP: 26, STEP: 84 },
+    compact: { W: 150, H: 62, PAIR: 22, GAP: 14, STEP: 50 },
+    portrait: { W: 130, H: 168, PAIR: 18, GAP: 20, STEP: 60, MID: 48 },
+    list: { W: 320, H: 58, PAIR: 14, GAP: 10, STEP: 0 },
+    fan: { W: 104, H: 136, PAIR: 0, GAP: 10, STEP: 0, MID: 34 },
+  };
+  let W, H, PAIR, GAP, STEP, MID;
+  const PAD = 180;
   const MIN = 0.15, MAX = 2.5;
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -400,16 +577,16 @@ const FLAGS = {
 
   // Words used by the page itself. Family text comes from WORDS above.
   const UI = {
-    en: { layer: 'Layer', find: 'Find a person', unwritten: 'This chapter is still to be written.', home: 'Family tree', menu: 'Menu', more: 'Read more', less: 'Show less', history: 'Family history', across: 'Show left to right', downward: 'Show top to bottom', day: 'Day mode', night: 'Night mode',
-      fit: 'Fit tree', zoom: 'Zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', close: 'Close', born: 'Born', died: 'Died', work: 'Work', color: 'Colour theme', colors: { sage: 'Sage', blue: 'Blue', rose: 'Rose', gold: 'Gold', violet: 'Violet', grey: 'Grey', multi: 'Multicolour' }, events: 'Life events', parents: 'Parents', partner: 'Partner', children: 'Children',
+    en: { layer: 'Layer', find: 'Find a person', unwritten: 'This chapter is still to be written.', home: 'Home', menu: 'Menu', more: 'Read more', less: 'Show less', history: 'Family history', design: 'Tree view', designs: { cards: 'Cards', across: 'Cards · sideways', compact: 'Compact', portrait: 'Portraits', list: 'List', fan: 'Fan' }, fold: 'Show or hide children', day: 'Day mode', night: 'Night mode',
+      fit: 'Fit tree', zoom: 'Zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', close: 'Close', born: 'Born', died: 'Died', living: 'Living', work: 'Work', contact: 'Contact', call: 'Call', whatsapp: 'WhatsApp', color: 'Colour theme', colors: { sage: 'Sage', blue: 'Blue', rose: 'Rose', gold: 'Gold', violet: 'Violet', teal: 'Teal', saffron: 'Saffron', emerald: 'Emerald', indigo: 'Indigo', multi: 'Multicolour' }, events: 'Life events', parents: 'Parents', partner: 'Partner', children: 'Children',
       empty: 'No story has been written for this person yet.', none: 'No one matches that search.', found: n => `${n} found. Press Enter to go to the first.`, tree: name => `${name.replace(/^The /, '')} tree`,
       canvas: 'Family tree canvas. Drag or use the arrow keys to move, plus and minus to zoom, 0 to fit.' },
-    gu: { layer: 'પેઢી', find: 'વ્યક્તિ શોધો', unwritten: 'આ પ્રકરણ હજી લખવાનું બાકી છે.', home: 'વંશવૃક્ષ', menu: 'મેનૂ', more: 'વધુ વાંચો', less: 'ઓછું બતાવો', history: 'પરિવારનો ઇતિહાસ', across: 'ડાબેથી જમણે બતાવો', downward: 'ઉપરથી નીચે બતાવો', day: 'દિવસ મોડ', night: 'રાત્રિ મોડ',
-      fit: 'આખું વૃક્ષ', zoom: 'ઝૂમ', zoomIn: 'મોટું કરો', zoomOut: 'નાનું કરો', close: 'બંધ કરો', born: 'જન્મ', died: 'અવસાન', work: 'વ્યવસાય', color: 'રંગ થીમ', colors: { sage: 'લીલો', blue: 'વાદળી', rose: 'ગુલાબી', gold: 'સોનેરી', violet: 'જાંબલી', grey: 'રાખોડી', multi: 'બહુરંગી' }, events: 'જીવનની ઘટનાઓ', parents: 'માતા-પિતા', partner: 'જીવનસાથી', children: 'સંતાનો',
+    gu: { layer: 'પેઢી', find: 'વ્યક્તિ શોધો', unwritten: 'આ પ્રકરણ હજી લખવાનું બાકી છે.', home: 'વંશવૃક્ષ', menu: 'મેનૂ', more: 'વધુ વાંચો', less: 'ઓછું બતાવો', history: 'પરિવારનો ઇતિહાસ', design: 'વૃક્ષનો દેખાવ', designs: { cards: 'કાર્ડ', across: 'કાર્ડ · આડાં', compact: 'નાનાં કાર્ડ', portrait: 'પોર્ટ્રેટ', list: 'યાદી', fan: 'પંખો' }, fold: 'બાળકો બતાવો કે છુપાવો', day: 'દિવસ મોડ', night: 'રાત્રિ મોડ',
+      fit: 'આખું વૃક્ષ', zoom: 'ઝૂમ', zoomIn: 'મોટું કરો', zoomOut: 'નાનું કરો', close: 'બંધ કરો', born: 'જન્મ', died: 'અવસાન', living: 'હયાત', work: 'વ્યવસાય', contact: 'સંપર્ક', call: 'ફોન કરો', whatsapp: 'WhatsApp', color: 'રંગ થીમ', colors: { sage: 'લીલો', blue: 'વાદળી', rose: 'ગુલાબી', gold: 'સોનેરી', violet: 'જાંબલી', teal: 'મોરપીંછ', saffron: 'કેસરી', emerald: 'પન્ના', indigo: 'ગળી', multi: 'બહુરંગી' }, events: 'જીવનની ઘટનાઓ', parents: 'માતા-પિતા', partner: 'જીવનસાથી', children: 'સંતાનો',
       empty: 'આ વ્યક્તિની વાત હજી લખાઈ નથી.', none: 'આ શોધ સાથે કોઈ મળ્યું નથી.', found: n => `${n} મળ્યા. પ્રથમ પર જવા Enter દબાવો.`, tree: name => `${name}: વંશવૃક્ષ`,
       canvas: 'વંશવૃક્ષ કેનવાસ. ખસેડવા માટે ખેંચો અથવા તીર કી વાપરો, ઝૂમ માટે + અને −, આખું વૃક્ષ જોવા 0.' },
-    mr: { layer: 'पिढी', find: 'व्यक्ती शोधा', unwritten: 'हे प्रकरण अजून लिहायचे आहे.', home: 'वंशवृक्ष', menu: 'मेनू', more: 'अधिक वाचा', less: 'कमी दाखवा', history: 'कुटुंबाचा इतिहास', across: 'डावीकडून उजवीकडे दाखवा', downward: 'वरून खाली दाखवा', day: 'दिवस मोड', night: 'रात्र मोड',
-      fit: 'संपूर्ण वृक्ष', zoom: 'झूम', zoomIn: 'मोठे करा', zoomOut: 'लहान करा', close: 'बंद करा', born: 'जन्म', died: 'निधन', work: 'व्यवसाय', color: 'रंग थीम', colors: { sage: 'हिरवा', blue: 'निळा', rose: 'गुलाबी', gold: 'सोनेरी', violet: 'जांभळा', grey: 'राखाडी', multi: 'बहुरंगी' }, events: 'जीवनातील घटना', parents: 'आई-वडील', partner: 'जोडीदार', children: 'मुले',
+    mr: { layer: 'पिढी', find: 'व्यक्ती शोधा', unwritten: 'हे प्रकरण अजून लिहायचे आहे.', home: 'वंशवृक्ष', menu: 'मेनू', more: 'अधिक वाचा', less: 'कमी दाखवा', history: 'कुटुंबाचा इतिहास', design: 'वृक्षाचे स्वरूप', designs: { cards: 'कार्ड', across: 'कार्ड · आडवे', compact: 'लहान कार्ड', portrait: 'पोर्ट्रेट', list: 'यादी', fan: 'पंखा' }, fold: 'मुले दाखवा किंवा लपवा', day: 'दिवस मोड', night: 'रात्र मोड',
+      fit: 'संपूर्ण वृक्ष', zoom: 'झूम', zoomIn: 'मोठे करा', zoomOut: 'लहान करा', close: 'बंद करा', born: 'जन्म', died: 'निधन', living: 'हयात', work: 'व्यवसाय', contact: 'संपर्क', call: 'फोन करा', whatsapp: 'WhatsApp', color: 'रंग थीम', colors: { sage: 'हिरवा', blue: 'निळा', rose: 'गुलाबी', gold: 'सोनेरी', violet: 'जांभळा', teal: 'मोरपंखी', saffron: 'केशरी', emerald: 'पाचू', indigo: 'गडद निळा', multi: 'बहुरंगी' }, events: 'जीवनातील घटना', parents: 'आई-वडील', partner: 'जोडीदार', children: 'मुले',
       empty: 'या व्यक्तीची गोष्ट अजून लिहिलेली नाही.', none: 'या शोधाशी कोणी जुळत नाही.', found: n => `${n} सापडले. पहिल्याकडे जाण्यासाठी Enter दाबा.`, tree: name => `${name}: वंशवृक्ष`,
       canvas: 'वंशवृक्ष कॅनव्हास. हलवण्यासाठी ओढा किंवा बाण कळा वापरा, झूमसाठी + आणि −, संपूर्ण वृक्षासाठी 0.' },
   };
@@ -429,7 +606,10 @@ const FLAGS = {
     const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v ?? '');
     return m ? new Date(Date.UTC(m[1], m[2] - 1, m[3])).toLocaleDateString({ en: 'en-GB', gu: 'gu-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn' }[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : String(v ?? '');
   }
-  const lifespan = p => p.died ? `${String(p.born ?? '?').slice(0, 4)}–${String(p.died).slice(0, 4)}` : date(p.born);
+  // died: 'alive' (or 'living') marks someone still living: the card shows "1950 – Living" and the Died row is left out.
+  const isAlive = p => /^(alive|living)$/i.test(String(p.died ?? '').trim());
+  const lifespan = p => isAlive(p) ? `${String(p.born ?? '?').slice(0, 4)} – ${UI[lang].living}`
+    : p.died ? `${String(p.born ?? '?').slice(0, 4)}–${String(p.died).slice(0, 4)}` : date(p.born);
 
   function flag(code) {
     if (!code) return '';
@@ -491,6 +671,8 @@ const FLAGS = {
   $('err').innerHTML = `<b>Some entries need fixing</b><ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
   const view = $('view'), stage = $('stage'), panel = $('panel');
   let cards = [], labels = [], selected = null, ancestors = new Set();
+  let cardOf = new Map(), folds = [], foldOf = new Map();
+  const folded = new Set();
 
   // Draws every piece of text on the page in the current language.
   function render() {
@@ -501,25 +683,30 @@ const FLAGS = {
     $('title').textContent = t(FAMILY.title);
     $('note').textContent = t(FAMILY.note);
     $('goTree').textContent = ui.home;
-    $('goStory').textContent = t(STORY.menu);
-    $('hist').textContent = ui.history;
     $('links').setAttribute('aria-label', ui.menu);
     label('menu', '<path d="M4 6h16M4 12h16M4 18h16"/>', ui.menu);
     $('menu').setAttribute('aria-label', ui.menu);
-    $('storyTitle').textContent = t(STORY.title);
-    $('storyText').innerHTML = STORY.text.map(p => `<p>${esc(t(p)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
-    showStory();
+    $('goStory').textContent = t(STORY.menu);
+    $('goAbout').textContent = t(ABOUT.menu);
     $('fit').textContent = ui.fit;
     $('q').placeholder = ui.find;
     for (const [id, label] of [['q', ui.find], ['view', ui.canvas], ['zoom', ui.zoom], ['in', ui.zoomIn], ['out', ui.zoomOut]]) $(id).setAttribute('aria-label', label);
-    stage.innerHTML = `<svg class="links" width="1" height="1" aria-hidden="true"><path/></svg>${Array.from({ length: layers }, (_, i) => `<div class="layer"><b>${ui.layer} ${i + 1}</b>${esc(t(GENERATIONS[i]?.name))}</div>`).join('')}${[...people.values()].map(p => `<button type="button" class="who d${p.depth % 8}${p.blank ? ' blank' : ''}" data-id="${esc(p.id)}">${picture(p)}<b>${esc(nameOf(p))}</b>${flag(p.country)}<time>${esc(lifespan(p))}</time><em>${esc(t(p.bio))}</em></button>`).join('')}`;
+    $('design').innerHTML = Object.entries(ui.designs).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+    $('design').value = design;
+    $('design').setAttribute('aria-label', ui.design);
+    $('design').title = ui.design;
+    stage.innerHTML = `<svg class="links" width="1" height="1" aria-hidden="true"><path class="rings"/><path class="lines"/></svg>${Array.from({ length: layers }, (_, i) => `<div class="layer"><b>${ui.layer} ${i + 1}</b>${esc(t(GENERATIONS[i]?.name))}</div>`).join('')}${[...people.values()].map(p => `<button type="button" class="who d${p.depth % 8}${p.blank ? ' blank' : ''}" data-id="${esc(p.id)}">${picture(p)}<b>${esc(nameOf(p))}</b>${flag(p.country)}<time>${esc(lifespan(p))}</time>${p.partner ? `<small class="also">&amp; ${esc(nameOf(p.partner))}</small>` : ''}<em>${esc(t(p.bio))}</em></button>`).join('')}${[...people.values()].filter(p => !p.spouse && p.children.length).map(p => `<button type="button" class="fold" data-fold="${esc(p.id)}" aria-label="${ui.fold}" title="${ui.fold}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>`).join('')}`;
     cards = [...stage.querySelectorAll('.who')];
+    cardOf = new Map(cards.map(c => [c.dataset.id, c]));
+    folds = [...stage.querySelectorAll('.fold')];
+    foldOf = new Map(folds.map(f => [f.dataset.fold, f]));
     labels = [...stage.querySelectorAll('.layer')];
     showMode();
     showColors();
     layout();
     mark();
     filter();
+    animateIn();
   }
   function label(id, icon, text) {
     $(id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${text}</span>`;
@@ -537,21 +724,14 @@ const FLAGS = {
     const icon = isDark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>' : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>';
     label('mode', icon, isDark() ? UI[lang].day : UI[lang].night);
   }
-  // The description opens in full where there is room, and as a short preview on small screens.
-  const roomy = matchMedia('(min-width: 960px) and (min-height: 700px)');
-  let storyOpen = { open: true, shut: false }[recall('story')] ?? roomy.matches;
-  function showStory() {
-    $('story').classList.toggle('shut', !storyOpen);
-    $('story').scrollTop = 0;
-    $('more').textContent = storyOpen ? UI[lang].less : UI[lang].more;
-    $('more').setAttribute('aria-expanded', storyOpen);
-  }
-  function setStory(open) {
-    storyOpen = open;
-    remember('story', open ? 'open' : 'shut');
-    showStory();
-  }
-  $('more').onclick = () => setStory(!storyOpen);
+  // Navbar pages (story, about) open in a glass card.
+  const paragraphs = list => list.map(p => `<p>${esc(t(p)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
+  const safeUrl = u => /^https:\/\//.test(u) ? u : '';
+  const heritage = page => page.heritage?.length ? `<section><h3>${esc(t(page.heritageTitle || ''))}</h3><dl class="heritage">${page.heritage.map(([label, name, place, map]) => `<div><dt>${esc(t(label))}</dt><dd><b>${esc(t(name))}</b>${place ? `<span>${esc(t(place))}</span>` : ''}${safeUrl(map) ? `<a href="${esc(safeUrl(map))}" target="_blank" rel="noopener noreferrer">${esc(t('Open in Maps'))} ↗</a>` : ''}</dd></div>`).join('')}</dl></section>` : '';
+  const rules = page => page.rules?.length ? `<section><h3>${esc(t(page.rulesTitle || ''))}</h3>${page.rulesIntro ? `<p class="rulesIntro">${esc(t(page.rulesIntro))}</p>` : ''}<ol class="rules">${page.rules.map(r => `<li>${esc(t(r))}</li>`).join('')}</ol></section>` : '';
+  const glassCard = page => open(`<div class="top${page.title ? '' : ' bare'}">${closeButton()}${page.kicker ? `<span class="kicker">${esc(t(page.kicker))}</span>` : ''}<h2 id="pname"${page.title ? '' : ' class="sr"'}>${esc(t(page.title || page.menu))}</h2></div><div class="body storyBody">${paragraphs(page.text)}${page.heritage || page.rules ? `<div class="about">${heritage(page)}${rules(page)}</div>` : ''}</div>`, true);
+  $('goStory').onclick = () => glassCard(STORY);
+  $('goAbout').onclick = () => glassCard(ABOUT);
 
   function toggleMenu(open) {
     $('links').classList.toggle('open', open);
@@ -565,8 +745,7 @@ const FLAGS = {
     toggleMenu(false);
     $('menu').focus();
   });
-  $('goStory').onclick = () => { setStory(true); $('more').focus(); };
-  $('goTree').onclick = () => { setStory(false); showAll(); view.focus(); };
+  $('goTree').onclick = () => { showAll(); view.focus(); };
 
   const color = () => root.dataset.color || 'sage';
   function showColors() {
@@ -608,14 +787,21 @@ const FLAGS = {
   themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   $('lang').onchange = e => { lang = e.target.value; remember('lang', lang); render(); };
 
-  let down = true, size = { w: 0, h: 0 };
+  let down = true, size = { w: 0, h: 0 }, design = 'cards';
+  function applyDesign(name) {
+    design = Object.hasOwn(DESIGNS, name ?? '') ? name : 'cards';
+    ({ W, H, PAIR, GAP, STEP } = DESIGNS[design]);
+    MID = DESIGNS[design].MID || 0;
+    down = design !== 'across';
+    stage.dataset.design = design;
+  }
+  applyDesign(recall('design'));
 
-  // "Along" runs across siblings; "deep" runs from one generation to the next.
-  function layout() {
-    const along = down ? W : H, deep = down ? H : W, pair = down ? PAIR : 24;
+  // Lays every family out along one line ("along" runs across siblings). Returns where the last family ends.
+  function placeAll(along, pair, lead, withPartners = true) {
     const shift = (p, d) => { p.at += d; p.end += d; p.children.forEach(c => shift(c, d)); };
     function place(p, start) {
-      const unit = p.partner ? along * 2 + pair : along;
+      const unit = withPartners && p.partner ? along * 2 + pair : along;
       let next = start;
       for (const c of p.children) { place(c, next); next = c.end + GAP; }
       const kids = p.children;
@@ -623,9 +809,16 @@ const FLAGS = {
       if (p.at < start) { const d = start - p.at; kids.forEach(c => shift(c, d)); p.at = start; next += d; }
       p.end = Math.max(next - GAP, p.at + unit);
     }
-    const lead = down ? PAD : 76;
     let start = lead;
     roots.forEach(r => { place(r, start); start = r.end + GAP * 2; });
+    return start - GAP * 2;
+  }
+
+  // Generations in rows (or columns when sideways): cards, compact, portraits.
+  function treeLayout() {
+    const along = down ? W : H, deep = down ? H : W, pair = down ? PAIR : 24;
+    const lead = down ? PAD : 76;
+    const end = placeAll(along, pair, lead);
     const xy = (a, d) => down ? `${a} ${d}` : `${d} ${a}`;
     const row = depth => depth * (deep + STEP);
     let path = '';
@@ -633,17 +826,130 @@ const FLAGS = {
       const base = p.spouse || p, a = base.at + (p.spouse ? along + pair : 0), d = row(p.depth);
       [p.x, p.y] = down ? [a, d] : [d, a];
       if (p.spouse) continue;
-      const mid = d + deep / 2, bus = d + deep + STEP / 2, middle = p.at + (p.partner ? along + pair / 2 : along / 2);
-      if (p.partner) path += `M${xy(p.at + along, mid)}L${xy(p.at + along + pair, mid)}`;
+      const mid = d + (down && MID ? MID : deep / 2), bus = d + deep + STEP / 2, middle = p.at + (p.partner ? along + pair / 2 : along / 2);
+      const pic = down && MID ? along / 2 - MID + 4 : 0; // inset to the photo's edge in portrait cards
+      if (p.partner) path += `M${xy(p.at + along - pic, mid)}L${xy(p.at + along + pair + pic, mid)}`;
       if (p.children.length) path += `M${xy(middle, p.partner ? mid : d + deep)}L${xy(middle, bus)}`;
       for (const c of p.children) path += `M${xy(middle, bus)}L${xy(c.at + along / 2, bus)}L${xy(c.at + along / 2, row(c.depth))}`;
     }
-    stage.querySelector('.links path').setAttribute('d', path);
-    for (const c of cards) { const p = people.get(c.dataset.id); c.style.left = `${p.x}px`; c.style.top = `${p.y}px`; }
     labels.forEach((l, i) => { l.style.left = `${down ? 0 : row(i)}px`; l.style.top = `${down ? row(i) + H / 2 - 24 : 0}px`; });
-    const across = Math.max(lead, start - GAP * 2), depth = Math.max(0, row(layers) - STEP);
+    const across = Math.max(lead, end), depth = Math.max(0, row(layers) - STEP);
     size = down ? { w: across, h: depth } : { w: depth, h: across };
-    label('turn', down ? '<path d="M3 12h18M15 6l6 6-6 6"/>' : '<path d="M12 3v18M6 15l6 6 6-6"/>', down ? UI[lang].across : UI[lang].downward);
+    return { path, rings: '' };
+  }
+
+  // One row per person, indented by generation; the round buttons fold a branch away.
+  function listLayout() {
+    const INDENT = 44, ROW = H + GAP, left = 44, top = 20;
+    let row = 0, path = '', wide = 0;
+    const hide = p => { for (const id of [p.id, p.partner?.id]) if (id && cardOf.has(id)) cardOf.get(id).hidden = true; p.children.forEach(hide); };
+    function walk(p) {
+      p.x = left + p.depth * INDENT; p.y = top + row++ * ROW;
+      if (p.partner) { p.partner.x = p.x + W + PAIR; p.partner.y = p.y; path += `M${p.x + W} ${p.y + H / 2}H${p.partner.x}`; }
+      wide = Math.max(wide, (p.partner ? p.partner.x : p.x) + W);
+      const f = foldOf.get(p.id);
+      if (f) {
+        f.hidden = false;
+        f.setAttribute('aria-expanded', !folded.has(p.id));
+        f.style.left = `${p.x - 32}px`; f.style.top = `${p.y + H / 2 - 13}px`;
+      }
+      if (folded.has(p.id)) { p.children.forEach(hide); return; }
+      for (const c of p.children) { walk(c); path += `M${p.x + 22} ${p.y + H}V${c.y + H / 2}H${c.x}`; }
+    }
+    roots.forEach(walk);
+    size = { w: wide + 40, h: top + row * ROW + 20 };
+    return { path, rings: '' };
+  }
+
+  // The founder in the middle, each generation on a ring around them.
+  // Partners are not separate circles here: their name sits on the person's card ("& name").
+  function fanLayout() {
+    const along = W, total = Math.max(placeAll(along, 0, 0, false), 1);
+    const nodes = [...people.values()].filter(p => !p.spouse);
+    for (const p of nodes) if (p.partner && cardOf.has(p.partner.id)) cardOf.get(p.partner.id).hidden = true;
+    const single = roots.length === 1;
+    const angleOf = p => (p.at + along / 2) / total * Math.PI * 2 - Math.PI / 2;
+    // Each ring sits just far enough out that neighbouring cards do not touch.
+    const radius = [];
+    for (let d = 0; d < layers; d++) {
+      if (d === 0 && single) { radius[0] = 0; continue; }
+      const angles = nodes.filter(p => p.depth === d).map(angleOf).sort((a, b) => a - b);
+      let gap = Math.PI * 2;
+      angles.forEach((a, i) => { gap = Math.min(gap, i ? a - angles[i - 1] : a + Math.PI * 2 - angles.at(-1)); });
+      radius[d] = Math.max((radius[d - 1] ?? 0) + H + 12, (W + 6) / Math.max(gap, 0.01));
+    }
+    const anchor = new Map(nodes.map(p => {
+      if (p.depth === 0 && single) return [p, [0, 0]];
+      const a = angleOf(p), r = radius[p.depth];
+      return [p, [r * Math.cos(a), r * Math.sin(a)]];
+    }));
+    const xs = [...anchor.values()].map(v => v[0]), ys = [...anchor.values()].map(v => v[1]);
+    const minX = Math.min(...xs) - W / 2, maxX = Math.max(...xs) + W / 2, minY = Math.min(...ys) - MID, maxY = Math.max(...ys) - MID + H;
+    const ox = 40 - minX, oy = 40 - minY;
+    const at = (r, a) => `${ox + r * Math.cos(a)} ${oy + r * Math.sin(a)}`;
+    let path = '', rings = '';
+    for (const p of nodes) {
+      const [ax, ay] = anchor.get(p);
+      p.x = ax - W / 2 + ox; p.y = ay - MID + oy;
+      if (!p.children.length) continue;
+      // Out from the parent to half way to the next ring, along that circle, then out to each child.
+      const mid = (radius[p.depth] + radius[p.depth + 1]) / 2, own = p.depth === 0 && single ? null : angleOf(p);
+      const angles = p.children.map(angleOf), from = Math.min(...angles, own ?? Infinity), to = Math.max(...angles, own ?? -Infinity);
+      path += `M${ax + ox} ${ay + oy}L${at(mid, own ?? angles[0])}`;
+      if (to - from > 1e-6) path += `M${at(mid, from)}A${mid} ${mid} 0 ${to - from > Math.PI ? 1 : 0} 1 ${at(mid, to)}`;
+      p.children.forEach((c, i) => { const [cx, cy] = anchor.get(c); path += `M${at(mid, angles[i])}L${cx + ox} ${cy + oy}`; });
+    }
+    radius.forEach(r => { if (r > 0) rings += `M${ox - r} ${oy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`; });
+    size = { w: maxX - minX + 80, h: maxY - minY + 80 };
+    return { path, rings };
+  }
+
+  function layout() {
+    cards.forEach(c => { c.hidden = false; });
+    folds.forEach(f => { f.hidden = true; });
+    const { path, rings } = design === 'list' ? listLayout() : design === 'fan' ? fanLayout() : treeLayout();
+    stage.querySelector('.links .lines').setAttribute('d', path);
+    stage.querySelector('.links .rings').setAttribute('d', rings);
+    for (const c of cards) {
+      if (c.hidden) continue;
+      const p = people.get(c.dataset.id);
+      c.style.left = `${p.x}px`; c.style.top = `${p.y}px`;
+    }
+  }
+
+  // Motion: cards burst in by generation, lines draw after them, zoom buttons glide.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function drawLines(delay = '0s') {
+    const line = stage.querySelector('.links .lines');
+    if (!line || calm.matches) return;
+    line.setAttribute('pathLength', '1');
+    line.classList.remove('draw');
+    line.getBoundingClientRect();
+    line.style.setProperty('--line-delay', delay);
+    line.classList.add('draw');
+  }
+  function animateIn() {
+    if (calm.matches) return;
+    const seen = new Map();
+    let last = 0;
+    for (const c of cards) {
+      const p = people.get(c.dataset.id), n = seen.get(p.depth) ?? 0;
+      seen.set(p.depth, n + 1);
+      const delay = Math.min(p.depth * 130 + n * 18, 1500);
+      last = Math.max(last, delay);
+      c.style.setProperty('--delay', `${delay}ms`);
+      c.classList.remove('enter');
+    }
+    stage.offsetWidth; // restart the animation
+    cards.forEach(c => c.classList.add('enter'));
+    drawLines(`${Math.min(last, 900) / 1000}s`);
+  }
+  let glideTimer;
+  function glide() {
+    if (calm.matches) return;
+    stage.classList.add('glide');
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => stage.classList.remove('glide'), 520);
   }
 
   let x = 0, y = 0, z = 1, touched = false;
@@ -678,6 +984,12 @@ const FLAGS = {
   function home() {
     fit();
     const p = roots[0];
+    if (design === 'list') {
+      z = clamp((view.clientWidth - 32) / size.w, 0.6, 1); x = 16; y = 16; // readable first; drag sideways for the rest
+      draw();
+      return;
+    }
+    if (design === 'fan') { if (z < 0.35 && p) { centre(p, 0.6); touched = false; } return; }
     if (z >= 0.35 || !p) return;
     z = 0.7;
     const wide = down && p.partner ? W * 2 + PAIR : W, tall = !down && p.partner ? H * 2 + 24 : H;
@@ -736,10 +1048,11 @@ const FLAGS = {
     else return;
     e.preventDefault();
   });
-  $('in').onclick = () => zoomAt(1.25);
-  $('out').onclick = () => zoomAt(0.8);
-  $('fit').onclick = showAll;
-  $('turn').onclick = () => { down = !down; layout(); resting = home; home(); };
+  $('in').onclick = () => { glide(); zoomAt(1.25); };
+  $('out').onclick = () => { glide(); zoomAt(0.8); };
+  $('fit').onclick = () => { glide(); showAll(); };
+  // Changing the view morphs every card to its new place, then redraws the lines.
+  $('design').onchange = e => { applyDesign(e.target.value); remember('design', design); layout(); drawLines('.45s'); glide(); resting = home; home(); };
   stage.addEventListener('focusin', e => {
     const p = people.get(e.target.dataset.id);
     if (!p || !e.target.matches(':focus-visible')) return;
@@ -748,13 +1061,16 @@ const FLAGS = {
   });
 
   const eventList = events => events?.length ? `<dl>${events.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(t(v))}</dd>`).join('')}</dl>` : '';
-  function open(html) {
+  // Every pop-up (person, history, about) is a centred glass card; wide ones hold the navbar pages.
+  function open(html, wide = false) {
+    panel.classList.add('glass');
+    panel.classList.toggle('wide', wide);
     panel.innerHTML = html;
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
     $('close').focus();
   }
-  const closeButton = () => `<button type="button" class="btn" id="close">${UI[lang].close}</button>`;
+  const closeButton = () => `<button type="button" class="btn" id="close" aria-label="${UI[lang].close}" title="${UI[lang].close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 
   function show(id) {
     const p = people.get(id);
@@ -766,22 +1082,38 @@ const FLAGS = {
     ancestors = new Set(line.map(a => a.id));
     mark();
     const kin = (label, list) => list.length ? `<h3>${label}</h3><div class="kin">${list.map(k => `<button type="button" class="btn" data-id="${esc(k.id)}">${esc(nameOf(k))}</button>`).join('')}</div>` : '';
-    const facts = [[ui.born, [date(p.born), t(p.place)].filter(Boolean).join(', ')], [ui.died, date(p.died)], [ui.work, p.work]].filter(f => f[1]);
+    // Numbers keep only digits and a leading +; anything too short to dial gets no buttons.
+    const phones = [p.phone].flat().filter(Boolean).map(String);
+    const contact = phones.length ? `<h3>${ui.contact}</h3><div class="contact">${phones.map(n => {
+      const dial = n.replace(/(?!^\+)[^\d]/g, '');
+      const ok = dial.replace('+', '').length >= 6;
+      return `<div><span>${esc(n)}</span>${ok ? `<a class="btn" href="tel:${esc(dial)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${ui.call}</a><a class="btn" href="https://wa.me/${esc(dial.replace('+', ''))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>${ui.whatsapp}</a>` : ''}</div>`;
+    }).join('')}</div>` : '';
+    const facts = [[ui.born, [date(p.born), t(p.place)].filter(Boolean).join(', ')], [ui.died, isAlive(p) ? '' : date(p.died)], [ui.work, p.work]].filter(f => f[1]);
     open(`<div class="top d${p.depth % 8}">${closeButton()}${picture(p)}<h2 id="pname">${esc(nameOf(p))}</h2>${flag(p.country)}</div>
-      <div class="body"><p>${esc(t(p.story || p.bio) || ui.empty)}</p>${eventList(facts)}
+      <div class="body"><p>${esc(t(p.story || p.bio) || ui.empty)}</p>${eventList(facts)}${contact}
       ${p.events?.length ? `<h3>${ui.events}</h3>${eventList(p.events)}` : ''}
       ${kin(ui.parents, parent ? [parent, parent.partner].filter(Boolean) : [])}${kin(ui.partner, [p.spouse || p.partner].filter(Boolean))}${kin(ui.children, p.children)}</div>`);
   }
-  $('hist').onclick = () => open(`<div class="top">${closeButton()}<h2 id="pname">${UI[lang].history}</h2></div><div class="body"><p>${esc(t(FAMILY.intro))}</p>${GENERATIONS.map(g => `<h3>${esc(t(g.name))}</h3>${g.years ? `<small>${esc(t(g.years))}</small>` : ''}<p>${esc(t(g.story) || UI[lang].unwritten)}</p>${eventList(g.events)}`).join('')}</div>`);
 
   stage.addEventListener('click', e => {
+    const f = e.target.closest('.fold');
+    if (f) {
+      if (moved && e.detail !== 0) return;
+      const id = f.dataset.fold;
+      folded.has(id) ? folded.delete(id) : folded.add(id);
+      layout();
+      drawLines('.25s');
+      draw();
+      return;
+    }
     const b = e.target.closest('.who');
     if (b && (!moved || e.detail === 0)) show(b.dataset.id);
   });
   panel.addEventListener('click', e => {
     const b = e.target.closest('[data-id]');
-    if (b) { show(b.dataset.id); centre(people.get(b.dataset.id), z); }
-    else if (e.target === panel || e.target.id === 'close') panel.close();
+    if (b) { show(b.dataset.id); glide(); centre(people.get(b.dataset.id), z); }
+    else if (e.target === panel || e.target.closest('#close')) panel.close();
   });
 
   const query = () => $('q').value.trim().toLowerCase();
@@ -799,6 +1131,7 @@ const FLAGS = {
     e.preventDefault();
     const q = query(), first = q && matches(q)[0];
     if (!first) return;
+    glide();
     centre(people.get(first.dataset.id));
     selected = first.dataset.id;
     ancestors = new Set();
@@ -807,6 +1140,7 @@ const FLAGS = {
 
   render();
   home();
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('morph')));
   // On rotation or resize, keep whatever was in the middle of the screen in the middle.
   let seen = { w: view.clientWidth, h: view.clientHeight };
   const resize = new ResizeObserver(() => {
